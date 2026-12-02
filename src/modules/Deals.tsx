@@ -2158,8 +2158,10 @@ function DetailKontrak({
           <Tabel>
             <thead>
               <tr>
-                <Th>Dokumen</Th>
-                <Th>Rincian</Th>
+                <Th>Nama Dokumen</Th>
+                <Th>Nomor Dokumen</Th>
+                <Th>Tanggal Dokumen</Th>
+                <Th>Berkas</Th>
                 <Th>Status</Th>
               </tr>
             </thead>
@@ -2167,7 +2169,22 @@ function DetailKontrak({
               {dokumenCluster.map((item) => (
                 <Baris key={item.label}>
                   <Td>{item.label}</Td>
-                  <Td>{item.detail ?? '—'}</Td>
+                  <Td>{item.nomor ?? '—'}</Td>
+                  <Td>{item.tanggal ? formatTanggal(item.tanggal) : '—'}</Td>
+                  <Td>
+                    {item.tautan ? (
+                      <a
+                        href={item.tautan}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-[#2573e2] underline"
+                      >
+                        Lihat
+                      </a>
+                    ) : (
+                      '—'
+                    )}
+                  </Td>
                   <Td>{labelStatusDokumen(item.ada ? 'Ada' : 'Belum Ada')}</Td>
                 </Baris>
               ))}
@@ -2176,11 +2193,13 @@ function DetailKontrak({
         </div>
         <p className="mt-2 text-xs text-[#0d2569]/70">
           Daftar periksa dokumen untuk kontrak ini — aplikasi tidak menyimpan
-          berkas dokumen, jadi tidak ada unggah atau unduh di sini.
+          berkas dokumen; berkas dibuka lewat tautan Drive di kolom Berkas.
+          Baris tanpa tautan berarti berkasnya belum ditautkan.
           &ldquo;Belum Ada&rdquo; berarti belum ada catatan dokumen itu untuk
-          kontrak ini. Untuk Persetujuan Sewa KPKNL, nomor surat persetujuan
-          tercatat (lihat Detail khusus); berkas suratnya sendiri
-          tidak disimpan di aplikasi.
+          kontrak ini. Persentase keterpenuhan di atas hanya menghitung
+          baris yang berkasnya bisa diklik. Untuk Persetujuan Sewa KPKNL,
+          nomor surat persetujuan tercatat (lihat Detail khusus); berkas
+          suratnya sendiri tidak disimpan di aplikasi.
         </p>
         </Kartu>
       </div>

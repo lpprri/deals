@@ -145,6 +145,16 @@ export interface DokumenItem {
   catatan?: string;
   diunggahOleh?: string;
   tanggalUnggah?: string;
+  /**
+   * Tautan Drive ke berkas dokumen (opsional) — ditampilkan sebagai
+   * "Lihat" di kolom Berkas kartu Dokumen (Detail Kontrak, permintaan
+   * pengguna 02/12/2026). Diisi untuk DokumenItem 'PKS (asli)' yang
+   * berkas PDF-nya ada di folder Drive "RRI Deals - Dokumen PNBP"
+   * (36 tautan); dokumen jenis lain belum punya berkas yang ditautkan.
+   * Persentase keterpenuhan dokumen dihitung dari baris yang punya
+   * tautan ini (lihat kelengkapanDokumen di src/lib/dokumenKontrak.ts).
+   */
+  tautan?: string;
 }
 
 export type StatusTagihan =

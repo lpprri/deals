@@ -70,6 +70,12 @@ import type {
   KemajuanBackfillKlienId,
   TahapBackfillKlienId,
 } from '../lib/backfillKlienId';
+import { JUMLAH_TAUTAN_PKS_SEED } from '../lib/backfillTautanDokumenRencana';
+import type {
+  HasilBackfillTautanDokumen,
+  KemajuanBackfillTautanDokumen,
+  TahapBackfillTautanDokumen,
+} from '../lib/backfillTautanDokumen';
 import type { Klien } from '../lib/types';
 import {
   ID_MOU_037,
@@ -240,6 +246,18 @@ export interface MasterPageProps extends ModulProps {
   statusBackfillKlienId?: 'belum' | 'sudah' | 'tidak-tersedia';
   /** Tanggal backfill klienId (bila diketahui dari luar sesi ini). */
   tanggalBackfillKlienId?: string;
+  /**
+   * Dipanggil saat tombol jalankan backfill tautan dokumen diklik, dengan
+   * callback progres per tahap. Koordinator menyambungkannya ke
+   * `jalankanBackfillTautanDokumen` (src/lib/backfillTautanDokumen.ts).
+   */
+  onBackfillTautanDokumen?: (
+    onKemajuan?: (k: KemajuanBackfillTautanDokumen) => void,
+  ) => Promise<HasilBackfillTautanDokumen>;
+  /** Status backfill tautan dokumen dari Firestore (dokumen meta/backfill-tautan-dokumen-2026). */
+  statusBackfillTautanDokumen?: 'belum' | 'sudah' | 'tidak-tersedia';
+  /** Tanggal backfill tautan dokumen (bila diketahui dari luar sesi ini). */
+  tanggalBackfillTautanDokumen?: string;
 }
 
 /** Input form buat akun internal (tiga peran 20/11/2026). */
@@ -1215,6 +1233,16 @@ const LABEL_TAHAP_BACKFILL_KLIENID: Record<TahapBackfillKlienId, string> = {
   selesai: 'Selesai.',
 };
 
+const LABEL_TAHAP_BACKFILL_TAUTAN_DOKUMEN: Record<TahapBackfillTautanDokumen, string> = {
+  guard: 'Memeriksa status backfill…',
+  'baca-live': 'Membaca data live…',
+  prakondisi: 'Memeriksa prakondisi…',
+  tulis: 'Menulis tautan dokumen…',
+  verifikasi: 'Memverifikasi data baru…',
+  audit: 'Menulis catatan audit…',
+  selesai: 'Selesai.',
+};
+
 /**
  * Bagian "Backfill klienId (One-off)" — menambah field `klienId` ke
  * data live Firestore (dua peran 19/11/2026): tagihan/dokumen dari
@@ -1349,6 +1377,154 @@ function BagianBackfillKlienId({
             {hasil.jumlahDitulis} (dokumen tanpa klienId:{' '}
             {hasil.sebelum.tanpaKlienId} → {hasil.sesudah.tanpaKlienId}).
             Verifikasi dengan masuk sebagai klien contoh.
+          </p>
+        </div>
+      )}
+    </Kartu>
+  );
+}
+
+/**
+ * Bagian "Backfill tautan dokumen (One-off)" — menyamakan DokumenItem
+ * 'PKS (asli)' live dengan seed (permintaan pengguna 02/12/2026):
+ * mengisi field `tautan` (36 tautan PDF PKS dari folder Drive "RRI
+ * Deals - Dokumen PNBP") + 2 koreksi status (11290 'Belum Ada'
+ * menjadi 'Ada', Komdigi 018 'Ada' menjadi 'Belum Ada'). Hanya
+ * DokumenItem PKS yang ditulis (update parsial field `status` +
+ * `tautan`); dokumen yang isinya sudah sama dengan seed dilewati, dan
+ * dokumen yang tautannya berbeda membuat backfill GAGAL. Sekali jalan
+ * dengan guard `meta/backfill-tautan-dokumen-2026`, prakondisi hitungan
+ * live = seed, dan verifikasi sebelum selesai. Koleksi lain TIDAK
+ * disentuh dan total kontrak PNBP tidak berubah.
+ */
+function BagianBackfillTautanDokumen({
+  onBackfillTautanDokumen,
+  statusBackfillTautanDokumen,
+  tanggalBackfillTautanDokumen,
+}: {
+  onBackfillTautanDokumen?: (
+    onKemajuan?: (k: KemajuanBackfillTautanDokumen) => void,
+  ) => Promise<HasilBackfillTautanDokumen>;
+  statusBackfillTautanDokumen: 'belum' | 'sudah' | 'tidak-tersedia';
+  tanggalBackfillTautanDokumen?: string;
+}) {
+  const [setuju, setSetuju] = useState(false);
+  const [proses, setProses] = useState(false);
+  const [kemajuan, setKemajuan] = useState<KemajuanBackfillTautanDokumen | null>(null);
+  const [hasil, setHasil] = useState<HasilBackfillTautanDokumen | null>(null);
+  const [galat, setGalat] = useState<string | null>(null);
+
+  const sudah = statusBackfillTautanDokumen === 'sudah' || hasil !== null;
+
+  async function tanganiBackfill() {
+    if (!onBackfillTautanDokumen || proses || sudah || !setuju) return;
+    setProses(true);
+    setGalat(null);
+    setKemajuan(null);
+    try {
+      const r = await onBackfillTautanDokumen((k) => setKemajuan(k));
+      setHasil(r);
+    } catch (e) {
+      setGalat(
+        e instanceof Error ? e.message : 'Backfill tautan dokumen gagal. Coba lagi.',
+      );
+    } finally {
+      setProses(false);
+    }
+  }
+
+  return (
+    <Kartu>
+      <JudulBagian>Pengisian tautan dokumen PKS (Sekali jalan)</JudulBagian>
+      {statusBackfillTautanDokumen === 'tidak-tersedia' ? (
+        <p className="mt-2 text-sm text-[#0d2569]/70">
+          Backfill tautan dokumen hanya berjalan di data Firestore live. Buka
+          halaman ini setelah masuk saat aplikasi dalam mode Firestore. Di mode contoh, data sudah berasal dari seed baru.
+        </p>
+      ) : sudah ? (
+        <p className="mt-2 text-sm text-[#0d2569]/70">
+          Sudah di-backfill pada{' '}
+          {hasil
+            ? formatTanggalIso(hasil.tanggal)
+            : tanggalBackfillTautanDokumen
+              ? formatTanggalIso(tanggalBackfillTautanDokumen)
+              : 'tanggal yang tercatat'}
+          . Backfill tautan dokumen hanya bisa dilakukan sekali.
+        </p>
+      ) : (
+        <>
+          <p className="mt-2 text-sm text-[#0d2569]/70">
+            Mengisi field `tautan` pada DokumenItem &lsquo;PKS (asli)&rsquo; di
+            Firestore live supaya berkas PKS bisa dibuka dari kartu Dokumen:{' '}
+            {JUMLAH_TAUTAN_PKS_SEED} tautan PDF dari folder Drive &ldquo;RRI
+            Deals - Dokumen PNBP&rdquo;, plus 2 koreksi status (11290
+            &lsquo;Belum Ada&rsquo; menjadi &lsquo;Ada&rsquo;, Komdigi 018
+            &lsquo;Ada&rsquo; menjadi &lsquo;Belum Ada&rsquo;). Hanya
+            DokumenItem PKS yang ditulis (update parsial field `status` +{' '}
+            `tautan`); dokumen yang isinya sudah sama dengan seed dilewati,
+            dan dokumen yang tautannya berbeda membuat backfill GAGAL. Tidak
+            ada yang dihapus, tidak ada field atau koleksi lain yang
+            disentuh, dan total kontrak PNBP tidak berubah. Sebelum menulis
+            apa pun, backfill memeriksa bahwa hitungan live masih cocok
+            dengan seed; backfill hanya bisa dilakukan sekali. Jalankan ini
+            SETELAH aturan Firestore terbaru dipublikasikan di console (blok
+            guard `meta/backfill-tautan-dokumen-2026`).
+          </p>
+          <label className="mt-3 flex items-start gap-2 text-sm text-[#0d2569]">
+            <input
+              type="checkbox"
+              checked={setuju}
+              onChange={(e) => setSetuju(e.target.checked)}
+              disabled={proses}
+              className="mt-0.5"
+            />
+            <span>
+              Saya paham ini memperbarui field `tautan` dan `status` pada
+              DokumenItem PKS live. Ini tidak bisa dibatalkan dari aplikasi.
+            </span>
+          </label>
+          <div className="mt-3">
+            <TombolUtama
+              onClick={tanganiBackfill}
+              disabled={proses || !setuju || !onBackfillTautanDokumen}
+            >
+              {proses ? 'Mengisi tautan…' : 'Jalankan backfill tautan dokumen'}
+            </TombolUtama>
+          </div>
+        </>
+      )}
+
+      {(proses || kemajuan) && !hasil && (
+        <div className="mt-3">
+          <p className="text-sm font-semibold text-[#0d2569]">
+            {kemajuan
+              ? LABEL_TAHAP_BACKFILL_TAUTAN_DOKUMEN[kemajuan.tahap]
+              : 'Memulai…'}
+          </p>
+        </div>
+      )}
+
+      {galat && (
+        <div className="mt-3">
+          <Peringatan teks={galat} />
+          {kemajuan && (
+            <p className="mt-2 text-sm text-[#0d2569]/70">
+              Berhenti di: {LABEL_TAHAP_BACKFILL_TAUTAN_DOKUMEN[kemajuan.tahap]}.
+              Jangan dijalankan lagi. Laporkan ke Digi dengan pesan di atas.
+            </p>
+          )}
+        </div>
+      )}
+
+      {hasil && (
+        <div className="mt-3">
+          <p className="text-sm font-semibold text-[#0d2569]">
+            Backfill tautan dokumen berhasil pada{' '}
+            {formatTanggalIso(hasil.tanggal)}. Dokumen PKS diperbarui:{' '}
+            {hasil.jumlahDitulis} (tautan PKS: {hasil.sebelum.jumlahTautanPks}{' '}
+            → {hasil.sesudah.jumlahTautanPks}; dilewati:{' '}
+            {hasil.jumlahDilewati}). Verifikasi dengan membuka kartu Dokumen
+            salah satu kontrak.
           </p>
         </div>
       )}
@@ -1800,6 +1976,9 @@ export default function MasterPage(props: MasterPageProps) {
     onBackfillKlienId,
     statusBackfillKlienId = 'tidak-tersedia',
     tanggalBackfillKlienId,
+    onBackfillTautanDokumen,
+    statusBackfillTautanDokumen = 'tidak-tersedia',
+    tanggalBackfillTautanDokumen,
   } = props;
   return (
     <div className="space-y-6">
@@ -1849,6 +2028,12 @@ export default function MasterPage(props: MasterPageProps) {
         onBackfillKlienId={onBackfillKlienId}
         statusBackfillKlienId={statusBackfillKlienId}
         tanggalBackfillKlienId={tanggalBackfillKlienId}
+      />
+
+      <BagianBackfillTautanDokumen
+        onBackfillTautanDokumen={onBackfillTautanDokumen}
+        statusBackfillTautanDokumen={statusBackfillTautanDokumen}
+        tanggalBackfillTautanDokumen={tanggalBackfillTautanDokumen}
       />
 
       <BagianUndangKlien

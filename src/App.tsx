@@ -100,6 +100,14 @@ import type {
   KemajuanBackfillKlienId,
 } from './lib/backfillKlienId';
 import {
+  bacaStatusBackfillTautanDokumen,
+  jalankanBackfillTautanDokumen,
+} from './lib/backfillTautanDokumen';
+import type {
+  HasilBackfillTautanDokumen,
+  KemajuanBackfillTautanDokumen,
+} from './lib/backfillTautanDokumen';
+import {
   cekSudahDimigrasi,
   kirimBookingPublik as kirimBookingPublikKeFirestore,
   kirimPengajuanPublik as kirimPengajuanPublikKeFirestore,
@@ -770,6 +778,9 @@ export default function App() {
   /** Status backfill klienId (dua peran 19/11/2026) — guard terpisah dari migrasi lain. */
   const [sudahBackfillKlienId, setSudahBackfillKlienId] = useState(false);
   const [tanggalBackfillKlienId, setTanggalBackfillKlienId] = useState<string | undefined>(undefined);
+  /** Status backfill tautan dokumen (permintaan pengguna 02/12/2026) — guard terpisah dari one-off lain. */
+  const [sudahBackfillTautanDokumen, setSudahBackfillTautanDokumen] = useState(false);
+  const [tanggalBackfillTautanDokumen, setTanggalBackfillTautanDokumen] = useState<string | undefined>(undefined);
   const [galatMuat, setGalatMuat] = useState<string | null>(null);
   /** Status pemuatan data Firestore (temuan #5 audit 25/11/2026):
       true sejak pemuatan dimulai sampai selesai/gagal — selama itu
@@ -895,6 +906,10 @@ export default function App() {
           if (batal) return;
           setSudahBackfillKlienId(statusBackfillKlienId.sudah);
           setTanggalBackfillKlienId(statusBackfillKlienId.tanggal);
+          const statusBackfillTautanDokumen = await bacaStatusBackfillTautanDokumen(db);
+          if (batal) return;
+          setSudahBackfillTautanDokumen(statusBackfillTautanDokumen.sudah);
+          setTanggalBackfillTautanDokumen(statusBackfillTautanDokumen.tanggal);
         }
       } catch (e) {
         if (!batal) {
@@ -1510,6 +1525,8 @@ export default function App() {
     setTanggalMigrasiCommitment(undefined);
     setSudahBackfillKlienId(false);
     setTanggalBackfillKlienId(undefined);
+    setSudahBackfillTautanDokumen(false);
+    setTanggalBackfillTautanDokumen(undefined);
     setHalamanPublik('beranda');
     setActive('home');
   };
@@ -3578,6 +3595,25 @@ export default function App() {
     return hasil;
   };
 
+  /** Jalankan backfill tautan dokumen satu kali (dari halaman Master & Pengguna). */
+  const tanganiBackfillTautanDokumen = async (
+    onKemajuan?: (k: KemajuanBackfillTautanDokumen) => void,
+  ): Promise<HasilBackfillTautanDokumen> => {
+    if (!db) {
+      throw new Error('Firebase is not yet configured.');
+    }
+    const hasil = await jalankanBackfillTautanDokumen(
+      db,
+      penggunaAktif,
+      onKemajuan,
+    );
+    setSudahBackfillTautanDokumen(true);
+    setTanggalBackfillTautanDokumen(hasil.tanggal);
+    const dariFirestore = await muatDariFirestore(db, SATKER_PILOT.kode);
+    if (dariFirestore) setData(dariFirestore);
+    return hasil;
+  };
+
   /**
    * Undang akun (tiga peran 20/11/2026; dari kartu "Invite Client
    * Account" di MasterPage). Admin SUDAH membuat akun Auth di
@@ -4282,6 +4318,15 @@ export default function App() {
                     : 'tidak-tersedia'
                 }
                 tanggalBackfillKlienId={tanggalBackfillKlienId}
+                onBackfillTautanDokumen={tanganiBackfillTautanDokumen}
+                statusBackfillTautanDokumen={
+                  modeData === 'firestore'
+                    ? sudahBackfillTautanDokumen
+                      ? 'sudah'
+                      : 'belum'
+                    : 'tidak-tersedia'
+                }
+                tanggalBackfillTautanDokumen={tanggalBackfillTautanDokumen}
               />
             )}
             {active === 'service' && <Service {...propsModul} />}
