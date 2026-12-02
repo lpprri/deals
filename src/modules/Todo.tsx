@@ -639,6 +639,7 @@ export default function Todo(props: ModulProps) {
           onBukaDetail={bukaDetail}
           onAlihStatus={alihStatus}
           onTambah={(proyek) => setQuickAdd({ proyek })}
+          bolehTambah={bolehKelolaTask}
           kosong="Belum ada tugas yang cocok."
         />
       )}
@@ -656,7 +657,8 @@ export default function Todo(props: ModulProps) {
           actions={actions}
           onBukaDetail={bukaDetail}
           onAlihStatus={alihStatus}
-          onTambah={(proyek) => setQuickAdd({ proyek })}
+          onTambah={(proyek) => setQuickAdd({ proyek, tenggat: hariIni })}
+          bolehTambah={bolehKelolaTask}
           kosong="Tidak ada tugas untuk hari ini. Semua sudah selesai atau belum jatuh tempo."
         />
       )}
@@ -669,6 +671,7 @@ export default function Todo(props: ModulProps) {
           onBukaDetail={bukaDetail}
           onAlihStatus={alihStatus}
           onTambah={(tenggat) => setQuickAdd({ tenggat })}
+          bolehTambah={bolehKelolaTask}
           onPesan={setPesan}
         />
       )}
@@ -1801,11 +1804,29 @@ function DaftarTugas(props: {
   onBukaDetail: (t: Task) => void;
   onAlihStatus: (t: Task, status: StatusTask) => void;
   onTambah: (proyek?: string) => void;
+  bolehTambah: boolean;
   kosong: string;
 }) {
   const kelompokTugas = kelompokkanTugas(props.tugas, props.kelompok, props.urutan);
   if (props.tugas.length === 0) {
-    return <PesanKosongTodo teks={props.kosong} />;
+    // Daftar kosong tetap punya jalan menambah tugas (ala Todoist):
+    // tombol "+ Tambah tugas" di bawah pesan kosong.
+    return (
+      <div>
+        <PesanKosongTodo teks={props.kosong} />
+        {props.bolehTambah && (
+          <div className="flex justify-center">
+            <button
+              type="button"
+              className="text-sm font-medium text-[#808080] hover:text-[#0D2569]"
+              onClick={() => props.onTambah()}
+            >
+              + Tambah tugas
+            </button>
+          </div>
+        )}
+      </div>
+    );
   }
   if (props.layout === 'board') {
     return (
@@ -1830,19 +1851,21 @@ function DaftarTugas(props: {
                 />
               ))}
             </div>
-            <button
-              type="button"
-              className="mt-2 text-sm font-medium text-[#808080] hover:text-[#0D2569]"
-              onClick={() =>
-                props.onTambah(
-                  props.kelompok === 'proyek' && g.nama !== 'Kotak Masuk'
-                    ? g.nama
-                    : undefined,
-                )
-              }
-            >
-              + Tambah tugas
-            </button>
+            {props.bolehTambah && (
+              <button
+                type="button"
+                className="mt-2 text-sm font-medium text-[#808080] hover:text-[#0D2569]"
+                onClick={() =>
+                  props.onTambah(
+                    props.kelompok === 'proyek' && g.nama !== 'Kotak Masuk'
+                      ? g.nama
+                      : undefined,
+                  )
+                }
+              >
+                + Tambah tugas
+              </button>
+            )}
           </div>
         ))}
       </div>
@@ -1870,19 +1893,21 @@ function DaftarTugas(props: {
               />
             ))}
           </div>
-          <button
-            type="button"
-            className="mt-2 text-sm font-medium text-[#808080] hover:text-[#0D2569]"
-            onClick={() =>
-              props.onTambah(
-                props.kelompok === 'proyek' && g.nama !== 'Kotak Masuk'
-                  ? g.nama
-                  : undefined,
-              )
-            }
-          >
-            + Tambah tugas
-          </button>
+          {props.bolehTambah && (
+            <button
+              type="button"
+              className="mt-2 text-sm font-medium text-[#808080] hover:text-[#0D2569]"
+              onClick={() =>
+                props.onTambah(
+                  props.kelompok === 'proyek' && g.nama !== 'Kotak Masuk'
+                    ? g.nama
+                    : undefined,
+                )
+              }
+            >
+              + Tambah tugas
+            </button>
+          )}
         </div>
       ))}
     </div>
@@ -1897,6 +1922,7 @@ function Mendatang(props: {
   onBukaDetail: (t: Task) => void;
   onAlihStatus: (t: Task, status: StatusTask) => void;
   onTambah: (tenggat: string) => void;
+  bolehTambah: boolean;
   onPesan: (pesan: string) => void;
 }) {
   const hariIni = hariIniIso();
@@ -1976,11 +2002,13 @@ function Mendatang(props: {
                 />
               ))}
             </div>
-            {k.tanggal !== null && (
+            {props.bolehTambah && (
               <button
                 type="button"
                 className="mt-2 text-sm font-medium text-[#808080] hover:text-[#0D2569]"
-                onClick={() => props.onTambah(k.tanggal as string)}
+                onClick={() =>
+                  props.onTambah(k.tanggal === null ? hariIni : k.tanggal)
+                }
               >
                 + Tambah tugas
               </button>
