@@ -29,6 +29,7 @@ import {
   Home,
   LayoutDashboard,
   Megaphone,
+  Menu,
   MessageSquare,
   ScrollText,
   ShieldCheck,
@@ -166,6 +167,7 @@ import type {
   QuotationLayanan,
   StatusDokumen,
   StatusOrder,
+  StatusPermintaan,
   StatusQuotation,
   StatusTask,
   StatusTiket,
@@ -434,7 +436,9 @@ const MODULES: NavItem[] = [
     // di sidebar utama; panel REPORTS kini hanya berisi Dashboard
     // (Feedback Survey pindah ke navigasi top-level 'Feedback' di
     // cluster 4, PR #47, 16/11/2026). Modul + data tetap utuh;
-    // tampilan awal saat login tetap Dashboard.
+    // tampilan awal saat login adalah Home (kosong, PR #59,
+    // 16/11/2026) — BUKAN Dashboard; Dashboard hanya sub-item
+    // panel Laporan.
     induk: 'reporting',
     description:
       'Period summary, Revenue Analytics, head office report deadlines (fill in by the 10th, submit by the 11th). Employee Rank & Satker Rank (Leaderboard of the Year / of the Month) per contract signing date period.',
@@ -660,6 +664,11 @@ export default function App() {
       // Penyimpanan tidak tersedia (mode privat, dsb.) — abaikan saja.
     }
   }, [sidebarCiut]);
+  /** Drawer sidebar di layar kecil (temuan #3 audit 25/11/2026): di
+      bawah `md` sidebar bukan in-flow melainkan overlay (fixed) yang
+      dibuka lewat hamburger di header; di `md:` ke atas perilaku lama
+      (in-flow, bisa dilipat) tidak berubah. */
+  const [sidebarSelulerTerbuka, setSidebarSelulerTerbuka] = useState(false);
   /** Panel tambahan sub-navigasi (gaya Qontak): id modul induk yang
       panelnya terbuka. Berlaku di mode terbuka MAUPUN terlipat. */
   const [panelTerbuka, setPanelTerbuka] = useState<ModuleId | null>(null);
@@ -760,6 +769,11 @@ export default function App() {
   const [sudahBackfillKlienId, setSudahBackfillKlienId] = useState(false);
   const [tanggalBackfillKlienId, setTanggalBackfillKlienId] = useState<string | undefined>(undefined);
   const [galatMuat, setGalatMuat] = useState<string | null>(null);
+  /** Status pemuatan data Firestore (temuan #5 audit 25/11/2026):
+      true sejak pemuatan dimulai sampai selesai/gagal — selama itu
+      banner mode-data ditunda dan konten modul diganti skeleton, supaya
+      data contoh tidak tampil seolah data nyata. */
+  const [memuat, setMemuat] = useState(false);
   const [peringatanSimpan, setPeringatanSimpan] = useState<string | null>(null);
   /** Halaman publik tanpa login (lacak/ajukan) saat belum masuk. */
   const [halamanPublik, setHalamanPublik] = useState<'beranda' | 'login' | 'lacak' | 'ajukan' | 'coming-soon' | 'plan-campaign' | 'book-venue' | 'rent-space' | 'partner-with-rri'>('beranda');
@@ -816,6 +830,7 @@ export default function App() {
   useEffect(() => {
     if (!user || !isFirebaseConfigured || !db) return;
     let batal = false;
+    setMemuat(true);
     (async () => {
       try {
         const sudah = await cekSudahDimigrasi(db);
@@ -885,6 +900,8 @@ export default function App() {
             e instanceof Error ? e.message : 'Failed to load data from Firestore.',
           );
         }
+      } finally {
+        if (!batal) setMemuat(false);
       }
     })();
     return () => {
@@ -2595,6 +2612,33 @@ export default function App() {
       return null;
     },
 
+    ubahStatusPermintaanLayanan: (koleksi, permintaan, status) => {
+      const sah: Record<StatusPermintaan, StatusPermintaan[]> = {
+        Baru: ['Diproses', 'Ditolak'],
+        Diproses: ['Selesai', 'Ditolak'],
+        Selesai: [],
+        Ditolak: [],
+      };
+      if (!sah[permintaan.status].includes(status)) {
+        return `Status permintaan tidak bisa diubah dari ${permintaan.status} ke ${status}.`;
+      }
+      setData((d) => ({
+        ...d,
+        [koleksi]: d[koleksi].map((r) =>
+          r.id === permintaan.id ? { ...r, status } : r,
+        ),
+      }));
+      simpanKeFirestore(koleksi, permintaan.id, { ...permintaan, status });
+      tambahAudit(
+        'Status permintaan diubah',
+        'Permintaan',
+        permintaan.id,
+        permintaan.status,
+        status,
+      );
+      return null;
+    },
+
     konversiOrder: (order: Order) => {
       if (order.status !== 'Selesai') {
         return 'An order can only be converted when its status is Completed.';
@@ -3727,6 +3771,7 @@ export default function App() {
     user: penggunaAktif,
     actions,
     cari,
+    memuat,
     klienIdTerpilihLuar: klienTerpilihLuar,
     onNavigasiKlien: (klienId: string) => {
       setKlienTerpilihLuar(klienId);
@@ -3749,6 +3794,9 @@ export default function App() {
       tutup panel saja, tetap di halaman induk. Tanpa sub-item ->
       navigasi langsung dan panel tertutup. */
   const tanganiKlikNav = (m: NavItem) => {
+    // Memilih menu menutup drawer seluler (temuan #3); di desktop
+    // state ini selalu false jadi tidak berpengaruh.
+    setSidebarSelulerTerbuka(false);
     const anak = MODULES.filter((c) => c.induk === m.id);
     if (anak.length > 0) {
       if (active === m.id) {
@@ -3770,6 +3818,7 @@ export default function App() {
       tampilan masih di bagian induk yang sama (efek `active` di atas
       juga membukanya bila navigasi datang dari luar panel). */
   const tanganiKlikPanel = (id: ModuleId) => {
+    setSidebarSelulerTerbuka(false);
     setActive(id);
     setPanelTerbuka(panelUntukTampilan(id));
   };
@@ -3849,6 +3898,17 @@ export default function App() {
           Nama operator tampil DI SINI (instruksi pengguna 15/11/2026).
           Footer sidebar dihapus 23/11/2026; keluar lewat panel Profil. */}
       <header className="flex shrink-0 items-center gap-4 border-b border-[#2573e2]/15 bg-white px-6 py-3">
+        {/* Hamburger drawer (temuan #3): hanya di bawah `md`; di desktop
+            sidebar selalu terlihat jadi tombol ini tidak ada. */}
+        <button
+          type="button"
+          onClick={() => setSidebarSelulerTerbuka((v) => !v)}
+          aria-label={sidebarSelulerTerbuka ? 'Tutup menu' : 'Buka menu'}
+          aria-expanded={sidebarSelulerTerbuka}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[#0d2569] hover:bg-[#2573e2]/10 md:hidden"
+        >
+          {sidebarSelulerTerbuka ? <X size={20} /> : <Menu size={20} />}
+        </button>
         <div className="flex shrink-0 items-center gap-3">
           <img src="/logo-rri.svg" alt="Logo RRI" className="h-9 w-auto" />
           <img src={LOGO_DEALS_DATA_URI} alt="Deals" className="h-9 w-auto" />
@@ -3890,19 +3950,33 @@ export default function App() {
       </header>
 
       <div className="flex min-h-0 flex-1">
+      {/* Backdrop drawer (temuan #3): hanya di bawah `md` saat drawer
+          terbuka; klik menutup drawer. */}
+      {sidebarSelulerTerbuka && (
+        <div
+          className="fixed inset-0 z-30 bg-[#0d2569]/40 md:hidden"
+          onClick={() => setSidebarSelulerTerbuka(false)}
+          aria-hidden="true"
+        />
+      )}
       {/* Sidebar terang gaya Qontak — putih, teks navy (blok header logo
           dihapus: logo & satker sudah di top bar). Bisa dilipat ke rel
           ikon saja; sub-navigasi tampil di panel tambahan di samping
-          sidebar (klik induknya), di mode terbuka maupun terlipat. */}
+          sidebar (klik induknya), di mode terbuka maupun terlipat.
+          Di bawah `md` sidebar jadi drawer overlay (fixed, geser dari
+          kiri) — lebar selalu w-60 supaya label terbaca. */}
       <aside
         data-panel
-        className={`relative flex shrink-0 flex-col bg-white text-[#0d2569] ${
-          sidebarCiut ? 'w-[72px]' : 'w-60'
-        }`}
+        className={`flex shrink-0 flex-col bg-white text-[#0d2569] md:relative max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:w-60 max-md:shadow-xl max-md:transition-transform max-md:duration-300 ${
+          sidebarSelulerTerbuka
+            ? 'max-md:translate-x-0'
+            : 'max-md:-translate-x-full'
+        } ${sidebarCiut ? 'w-[72px]' : 'w-60'}`}
       >
-        {/* Tombol lipat/buka sidebar */}
+        {/* Tombol lipat/buka sidebar (desktop saja — di drawer seluler
+            lebar sudah tetap w-60). */}
         <div
-          className={`flex shrink-0 px-2 pt-3 ${
+          className={`flex shrink-0 px-2 pt-3 max-md:hidden ${
             sidebarCiut ? 'justify-center' : 'justify-end'
           }`}
         >
@@ -3943,6 +4017,7 @@ export default function App() {
                     key={m.id}
                     title={sidebarCiut ? m.label : undefined}
                     onClick={() => {
+                      setSidebarSelulerTerbuka(false);
                       setActive(m.id);
                       setPanelTerbuka(null);
                     }}
@@ -4026,7 +4101,13 @@ export default function App() {
             </p>
           )}
 
-          {modeData !== 'firestore' && (
+          {memuat && (
+            <div className="mt-4 max-w-2xl rounded-md border border-[#2573e2]/40 bg-[#2573e2]/5 px-4 py-3 text-sm">
+              <strong>Memuat data…</strong> Data dari Firestore sedang
+              dimuat.
+            </div>
+          )}
+          {!memuat && modeData !== 'firestore' && (
             <div className="mt-4 max-w-2xl rounded-md border border-[#2573e2]/40 bg-[#2573e2]/5 px-4 py-3 text-sm">
               {modeData === 'tidak-terkonfigurasi' ? (
                 <>
@@ -4060,8 +4141,19 @@ export default function App() {
             </div>
           )}
 
-          <div className="mt-6">
-            {active === 'home' && <HomePage />}
+          {memuat ? (
+            <div
+              className="mt-6 space-y-3"
+              role="status"
+              aria-label="Memuat data"
+            >
+              <div className="h-6 w-1/3 animate-pulse rounded bg-[#2573e2]/10" />
+              <div className="h-4 w-2/3 animate-pulse rounded bg-[#2573e2]/10" />
+              <div className="h-64 animate-pulse rounded-lg bg-[#2573e2]/10" />
+            </div>
+          ) : (
+            <div className="mt-6">
+              {active === 'home' && <HomePage />}
             {active === 'dashboard' && <Dashboard {...propsModul} />}
             {active === 'kontrak' && <MenuKontrak {...propsModul} />}
             {active === 'mou' && <MenuMoU {...propsModul} />}
@@ -4165,7 +4257,8 @@ export default function App() {
               />
             )}
             {active === 'service' && <Service {...propsModul} />}
-          </div>
+            </div>
+          )}
         </main>
       </div>
       </div>

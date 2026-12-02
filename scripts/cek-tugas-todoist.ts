@@ -714,7 +714,11 @@ try {
   ]) {
     cek(`Bundle tidak lagi memuat "${s}"`, !bundle.includes(s));
   }
-  for (const s of ['Tugas perorangan.', 'Cari tugas…']) {
+  // 'Cari tugas…' TIDAK lagi diasersi hilang: placeholder itu dipakai
+  // lagi oleh kotak pencarian lokal panel (temuan #7 audit 25/11/2026,
+  // irisan 2) — bukan kotak pencarian lama yang dihapus 24/11/2026
+  // (placeholder lamanya 'Cari tugas… (Ctrl+K)').
+  for (const s of ['Tugas perorangan.']) {
     cek(`Bundle tidak lagi memuat "${s}"`, !bundle.includes(s));
   }
 } catch {
@@ -737,10 +741,11 @@ cek(
     !todo.includes('Tugas perorangan.'),
 );
 cek(
-  'Tidak ada kotak pencarian menetap di konten panel',
+  'Kotak pencarian lama (Ctrl+K) tidak ada — yang ada kini kotak pencarian lokal temuan #7',
   !todo.includes('Cari tugas… (Ctrl+K)') &&
     !todo.includes('Cari tugas selesai… (Ctrl+K)') &&
-    !todo.includes('cariRef'),
+    !todo.includes('cariRef') &&
+    todo.includes('aria-label="Cari tugas"'),
 );
 for (const s of [
   'PaletPencarian',

@@ -17,11 +17,13 @@ import type {
   Pembayaran,
   Pengajuan,
   PengajuanKlien,
+  PermintaanLayanan,
   PrioritasTugas,
   Prospect,
   Quotation,
   StatusDokumen,
   StatusOrder,
+  StatusPermintaan,
   StatusQuotation,
   StatusTask,
   StatusTiket,
@@ -410,6 +412,15 @@ export interface StoreActions {
   ubahStatusQuotation: (quotation: Quotation, status: StatusQuotation) => string | null;
   tambahOrder: (input: OrderInput) => string | null;
   ubahStatusOrder: (order: Order, status: StatusOrder) => string | null;
+  /** Ubah status permintaan layanan publik (venue/space/partnership —
+   * temuan #11 audit 25/11/2026): dipakai DetailPermintaanLayanan;
+   * pola sama seperti ubahStatusOrder (validasi transisi + simpan
+   * Firestore + audit). */
+  ubahStatusPermintaanLayanan: (
+    koleksi: 'venueBookOrder' | 'spaceRentOrder' | 'partnershipRequest',
+    permintaan: PermintaanLayanan,
+    status: StatusPermintaan,
+  ) => string | null;
   /** Order Selesai -> Kontrak/PKS (Draft) via alur kontrak Fase A; prospek jadi Diterima. */
   konversiOrder: (order: Order) => string | null;
   tambahMeeting: (input: MeetingInput) => string | null;
@@ -479,6 +490,10 @@ export interface ModulProps {
   actions: StoreActions;
   /** Kata kunci pencarian global dari top bar. */
   cari: string;
+  /** Data Firestore sedang dimuat (temuan #5 audit 25/11/2026) — modul
+   * boleh menampilkan skeleton sendiri; App sudah menampilkan banner +
+   * skeleton selama flag ini true. */
+  memuat: boolean;
   /**
    * Klien yang harus terpilih saat menu Clients dibuka dari Detail
    * Kontrak (nama klien bisa diklik, keputusan draft 16/11/2026).

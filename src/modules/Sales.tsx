@@ -11,6 +11,7 @@ import type {
   Prospect as ProspectItem,
   Quotation as QuotationItem,
   StatusOrder,
+  StatusPermintaan,
   StatusQuotation,
   TahapPipeline,
 } from '../lib/types';
@@ -1420,6 +1421,14 @@ function statusOrderBerikutnya(status: StatusOrder): StatusOrder[] {
 
 export function TabOrder({ data, user, actions, cari }: ModulProps) {
   const [orderIdTerpilih, setOrderIdTerpilih] = useState<string | null>(null);
+  /** Permintaan layanan yang sedang dibuka detailnya (temuan #11):
+   * koleksi + id — detail + ubah status konsisten dengan Manual Order. */
+  const [permintaanTerpilih, setPermintaanTerpilih] = useState<{
+    koleksi: KoleksiPermintaan;
+    id: string;
+  } | null>(null);
+  const pilihPermintaan = (koleksi: KoleksiPermintaan) => (id: string) =>
+    setPermintaanTerpilih({ koleksi, id });
   const [tampilForm, setTampilForm] = useState(false);
   // Lima tab jenis permintaan (perintah pengguna 2026-11-24 — panel
   // Permintaan tidak lagi menumpuk lima tabel ke bawah). Semua tab
@@ -1487,6 +1496,24 @@ export function TabOrder({ data, user, actions, cari }: ModulProps) {
         actions={actions}
         order={orderTerpilih}
         onKembali={() => setOrderIdTerpilih(null)}
+      />
+    );
+  }
+
+  const permintaanTerpilihData = permintaanTerpilih
+    ? data[permintaanTerpilih.koleksi].find(
+        (r) => r.id === permintaanTerpilih.id,
+      ) ?? null
+    : null;
+
+  if (permintaanTerpilihData && permintaanTerpilih) {
+    return (
+      <DetailPermintaanLayanan
+        user={user}
+        actions={actions}
+        koleksi={permintaanTerpilih.koleksi}
+        permintaan={permintaanTerpilihData}
+        onKembali={() => setPermintaanTerpilih(null)}
       />
     );
   }
@@ -1627,6 +1654,7 @@ export function TabOrder({ data, user, actions, cari }: ModulProps) {
             judul="Pesanan booking venue"
             daftar={venueTersaring}
             teksKosong="Belum ada pesanan booking venue. Permintaan dari formulir Book a Venue akan muncul di sini."
+            onPilih={pilihPermintaan('venueBookOrder')}
           />
 
           {/* Space Rent Order — permintaan Rent a Space (halaman publik
@@ -1635,6 +1663,7 @@ export function TabOrder({ data, user, actions, cari }: ModulProps) {
             judul="Pesanan sewa ruang"
             daftar={spaceTersaring}
             teksKosong="Belum ada pesanan sewa ruang. Permintaan dari formulir Rent a Space akan muncul di sini."
+            onPilih={pilihPermintaan('spaceRentOrder')}
           />
         </div>
       )}
@@ -1644,6 +1673,7 @@ export function TabOrder({ data, user, actions, cari }: ModulProps) {
           judul="Nota Kesepahaman"
           daftar={mouTersaring}
           teksKosong="Belum ada permintaan Nota Kesepahaman. Permintaan kemitraan dengan jenis 'MoU' dari formulir Partner with RRI akan muncul di sini."
+          onPilih={pilihPermintaan('partnershipRequest')}
         />
       )}
 
@@ -1652,6 +1682,7 @@ export function TabOrder({ data, user, actions, cari }: ModulProps) {
           judul="Dukungan Layanan"
           daftar={dukunganTersaring}
           teksKosong="Belum ada permintaan Dukungan Layanan. Permintaan kemitraan dengan jenis 'Event Support' dari formulir Partner with RRI akan muncul di sini."
+          onPilih={pilihPermintaan('partnershipRequest')}
         />
       )}
 
@@ -1660,6 +1691,7 @@ export function TabOrder({ data, user, actions, cari }: ModulProps) {
           judul="Media Partner"
           daftar={mediaTersaring}
           teksKosong="Belum ada permintaan Media Partner. Permintaan kemitraan dengan jenis 'Media Partner' dari formulir Partner with RRI akan muncul di sini."
+          onPilih={pilihPermintaan('partnershipRequest')}
         />
       )}
     </div>
@@ -1691,6 +1723,180 @@ function rincianPermintaan(r: PermintaanLayananItem): string {
   return bagian.length > 0 ? bagian.join(' · ') : '—';
 }
 
+/** Koleksi Firestore untuk permintaan layanan publik (temuan #11). */
+type KoleksiPermintaan =
+  | 'venueBookOrder'
+  | 'spaceRentOrder'
+  | 'partnershipRequest';
+
+/** Status berikut yang sah untuk satu permintaan (pola sama seperti
+ * statusOrderBerikutnya di bawah). */
+function statusPermintaanBerikutnya(
+  status: StatusPermintaan,
+): StatusPermintaan[] {
+  switch (status) {
+    case 'Baru':
+      return ['Diproses', 'Ditolak'];
+    case 'Diproses':
+      return ['Selesai', 'Ditolak'];
+    default:
+      return [];
+  }
+}
+
+/**
+ * Detail satu permintaan layanan (temuan #11 audit 25/11/2026):
+ * semua field ditampilkan dari record-nya sendiri (tidak ada data yang
+ * dikarang) + ubah status, konsisten dengan DetailOrder untuk pesanan
+ * manual. Kembali ke daftar lewat tombol di atas.
+ */
+function DetailPermintaanLayanan({
+  user,
+  actions,
+  koleksi,
+  permintaan,
+  onKembali,
+}: {
+  user: ModulProps['user'];
+  actions: ModulProps['actions'];
+  koleksi: KoleksiPermintaan;
+  permintaan: PermintaanLayananItem;
+  onKembali: () => void;
+}) {
+  const bolehUbah = bolehAksi(user.peran, 'kelolaOrder');
+  const [pesan, setPesan] = useState('');
+
+  const ubahStatus = (status: StatusPermintaan) => {
+    const hasil = actions.ubahStatusPermintaanLayanan(
+      koleksi,
+      permintaan,
+      status,
+    );
+    if (hasil !== null) {
+      setPesan(hasil);
+      return;
+    }
+    setPesan(`Status permintaan diubah ke ${labelStatusPermintaan(status)}.`);
+  };
+
+  return (
+    <div className="space-y-4">
+      <TombolSekunder onClick={onKembali}>&larr; Kembali ke daftar</TombolSekunder>
+      <JudulBagian>
+        {permintaan.id} — {permintaan.namaKlien}
+      </JudulBagian>
+
+      <Kartu>
+        <dl className="grid gap-2 text-sm md:grid-cols-2">
+          <div className="flex justify-between gap-4">
+            <dt className="text-[#0d2569]/60">Klien</dt>
+            <dd className="font-semibold text-[#0d2569]">
+              {permintaan.namaKlien}
+            </dd>
+          </div>
+          {permintaan.institusi && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-[#0d2569]/60">Institusi</dt>
+              <dd className="text-right text-[#0d2569]">
+                {permintaan.institusi}
+              </dd>
+            </div>
+          )}
+          {permintaan.layanan && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-[#0d2569]/60">Layanan</dt>
+              <dd className="text-right text-[#0d2569]">
+                {permintaan.layanan}
+              </dd>
+            </div>
+          )}
+          <div className="flex justify-between gap-4">
+            <dt className="text-[#0d2569]/60">Tanggal permintaan</dt>
+            <dd className="text-[#0d2569]">
+              {formatTanggal(permintaan.tanggalPermintaan)}
+            </dd>
+          </div>
+          {permintaan.tanggalLayanan && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-[#0d2569]/60">Tanggal layanan</dt>
+              <dd className="text-[#0d2569]">
+                {formatTanggal(permintaan.tanggalLayanan)}
+                {permintaan.tanggalSelesai
+                  ? ` – ${formatTanggal(permintaan.tanggalSelesai)}`
+                  : ''}
+              </dd>
+            </div>
+          )}
+          {permintaan.keperluan && (
+            <div className="flex justify-between gap-4 md:col-span-2">
+              <dt className="text-[#0d2569]/60">Keperluan</dt>
+              <dd className="text-right text-[#0d2569]">
+                {permintaan.keperluan}
+              </dd>
+            </div>
+          )}
+          {permintaan.kontak && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-[#0d2569]/60">Kontak</dt>
+              <dd className="text-[#0d2569]">{permintaan.kontak}</dd>
+            </div>
+          )}
+          {permintaan.email && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-[#0d2569]/60">Email</dt>
+              <dd className="text-[#0d2569]">{permintaan.email}</dd>
+            </div>
+          )}
+          {permintaan.jumlahPeserta !== undefined && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-[#0d2569]/60">Jumlah peserta</dt>
+              <dd className="text-[#0d2569]">
+                {permintaan.jumlahPeserta} peserta
+              </dd>
+            </div>
+          )}
+          <div className="flex justify-between gap-4">
+            <dt className="text-[#0d2569]/60">Status</dt>
+            <dd>
+              <StatusBadge status={labelStatusPermintaan(permintaan.status)} />
+            </dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-[#0d2569]/60">Satker</dt>
+            <dd className="text-[#0d2569]">
+              {permintaan.satker.nama} ({permintaan.satker.kode})
+            </dd>
+          </div>
+        </dl>
+      </Kartu>
+
+      {bolehUbah &&
+        statusPermintaanBerikutnya(permintaan.status).length > 0 && (
+          <Kartu>
+            <JudulBagian>Ubah status</JudulBagian>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {statusPermintaanBerikutnya(permintaan.status).map((s) => (
+                <TombolSekunder key={s} onClick={() => ubahStatus(s)}>
+                  {s === 'Diproses'
+                    ? 'Proses permintaan'
+                    : s === 'Selesai'
+                      ? 'Tandai selesai'
+                      : 'Tolak'}
+                </TombolSekunder>
+              ))}
+            </div>
+          </Kartu>
+        )}
+
+      {pesan !== '' && (
+        <p className="rounded-md border border-[#2573e2]/40 bg-[#2573e2]/5 px-3 py-2 text-sm font-semibold text-[#0d2569]">
+          {pesan}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /**
  * Tabel permintaan layanan (PR #115) — dipakai ketiga tabel layanan panel
  * Order (Venue Book, Space Rent, Partnership Request). Kolom: Request
@@ -1704,10 +1910,13 @@ function TabelPermintaanLayanan({
   judul,
   daftar,
   teksKosong,
+  onPilih,
 }: {
   judul: string;
   daftar: PermintaanLayananItem[];
   teksKosong: string;
+  /** Baris diklik → buka detail permintaan (temuan #11). */
+  onPilih: (id: string) => void;
 }) {
   return (
     <div className="space-y-3">
@@ -1728,7 +1937,7 @@ function TabelPermintaanLayanan({
             </thead>
             <tbody>
               {daftar.map((r) => (
-                <Baris key={r.id}>
+                <Baris key={r.id} onClick={() => onPilih(r.id)}>
                   <Td tebal>{r.id}</Td>
                   <Td>{r.namaKlien}</Td>
                   <Td>{rincianPermintaan(r)}</Td>
@@ -2017,6 +2226,8 @@ export function TabMeeting({ data, user, actions, cari }: ModulProps) {
   const [filterWaktu, setFilterWaktu] = useState<'mendatang' | 'semua'>(
     'mendatang',
   );
+  /** Pencarian lokal panel (temuan #7 audit 25/11/2026). */
+  const [pencarian, setPencarian] = useState('');
   const [tampilForm, setTampilForm] = useState(false);
   const [editMeeting, setEditMeeting] = useState<MeetingItem | null>(null);
   // Google Calendar (PR #73) — access token HANYA di memori sesi,
@@ -2028,7 +2239,8 @@ export function TabMeeting({ data, user, actions, cari }: ModulProps) {
   const hariIni = hariIniIso();
   const bolehKelola = bolehAksi(user.peran, 'kelolaMeeting');
 
-  const kataKunci = cari.trim().toLowerCase();
+  /** Pencarian lokal panel (temuan #7) digabung kata kunci global. */
+  const kataKunci = `${cari} ${pencarian}`.trim().toLowerCase();
   const meetingTersaring = data.meeting
     .filter(
       (m) =>
@@ -2044,6 +2256,21 @@ export function TabMeeting({ data, user, actions, cari }: ModulProps) {
         ? a.jam.localeCompare(b.jam)
         : a.tanggal.localeCompare(b.tanggal),
     );
+
+  /** Jumlah rapat lampau (temuan #9): dipakai pesan kosong saat filter
+   * 'mendatang' menyembunyikan semuanya. */
+  const jumlahLampau = data.meeting.filter((m) => m.tanggal < hariIni).length;
+  /** Pesan kosong dibedakan (temuan #9): rapat mendatang yang tidak ada
+   * karena semuanya lampau ≠ tidak ada pertemuan sama sekali ≠ tidak
+   * ada hasil pencarian. */
+  const teksKosongMeeting =
+    kataKunci !== ''
+      ? 'Belum ada pertemuan yang cocok.'
+      : filterWaktu === 'mendatang'
+        ? jumlahLampau > 0
+          ? `Belum ada rapat mendatang — ${jumlahLampau} rapat lampau tersembunyi, pilih Semua untuk melihatnya.`
+          : 'Belum ada rapat mendatang.'
+        : 'Belum ada pertemuan.';
 
   /** Nama prospect/klien untuk satu meeting (dipakai tabel + event). */
   const namaPihak = (m: MeetingItem): string => {
@@ -2165,18 +2392,31 @@ export function TabMeeting({ data, user, actions, cari }: ModulProps) {
       {pesanGoogle !== '' && <Peringatan teks={pesanGoogle} />}
       {catatanKalender !== '' && <Peringatan teks={catatanKalender} />}
 
-      <div>
-        <Label>Filter berdasarkan waktu</Label>
-        <select
-          className={`${inputClass} max-w-xs`}
-          value={filterWaktu}
-          onChange={(e) =>
-            setFilterWaktu(e.target.value as 'mendatang' | 'semua')
-          }
-        >
-          <option value="mendatang">Mendatang</option>
-          <option value="semua">Semua</option>
-        </select>
+      <div className="flex flex-wrap items-end gap-4">
+        <div>
+          <Label>Filter berdasarkan waktu</Label>
+          <select
+            className={`${inputClass} max-w-xs`}
+            value={filterWaktu}
+            onChange={(e) =>
+              setFilterWaktu(e.target.value as 'mendatang' | 'semua')
+            }
+          >
+            <option value="mendatang">Mendatang</option>
+            <option value="semua">Semua</option>
+          </select>
+        </div>
+        <div>
+          <Label>Cari pertemuan</Label>
+          <input
+            type="search"
+            value={pencarian}
+            onChange={(e) => setPencarian(e.target.value)}
+            placeholder="Agenda, prospek, klien…"
+            aria-label="Cari pertemuan"
+            className={`${inputClass} max-w-xs`}
+          />
+        </div>
       </div>
 
       {tampilForm && (
@@ -2204,9 +2444,14 @@ export function TabMeeting({ data, user, actions, cari }: ModulProps) {
       )}
 
       {meetingTersaring.length === 0 ? (
-        <PesanKosong teks="Belum ada pertemuan yang cocok." />
+        <PesanKosong teks={teksKosongMeeting} />
       ) : (
-        <Kartu>
+        <>
+          <p className="text-sm text-[#0d2569]/60">
+            Menampilkan {meetingTersaring.length} dari {data.meeting.length}{' '}
+            pertemuan.
+          </p>
+          <Kartu>
           <Tabel>
             <thead>
               <tr>
@@ -2261,7 +2506,8 @@ export function TabMeeting({ data, user, actions, cari }: ModulProps) {
               })}
             </tbody>
           </Tabel>
-        </Kartu>
+          </Kartu>
+        </>
       )}
     </div>
   );

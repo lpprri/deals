@@ -13,7 +13,7 @@
 // turunan nama + email Auth asli, lihat `alamatDikenal`): utas dari
 // semua alamat itu digabung dalam satu percakapan.
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ChevronLeft, MessageSquare, Send } from 'lucide-react';
 import type { ModulProps } from '../lib/store';
 import type { Pesan } from '../lib/types';
@@ -24,6 +24,7 @@ import {
   idPercakapan,
   kunciAlamatOperator,
 } from '../lib/pesan';
+import { formatTanggal, hariIniIso } from '../lib/format';
 import { JudulBagian, PesanKosong, inputClass } from '../components/ui';
 
 /** Jabatan semua operator roster: Staf Layanan & Pengembangan Usaha. */
@@ -154,13 +155,19 @@ export default function Chat(props: ModulProps) {
   const [terpilih, setTerpilih] = useState<string | null>(null);
   const [draf, setDraf] = useState('');
   const [galat, setGalat] = useState('');
+  /** Pencarian lokal panel (kotak di atas daftar percakapan, temuan #7)
+   * digabung kata kunci global dari top bar (saat ini selalu ''). */
+  const [pencarian, setPencarian] = useState('');
+  /** Wadah utas (temuan #8): digulir ke bawah setiap kali percakapan
+   * atau isinya berubah. */
+  const refWadahUtas = useRef<HTMLDivElement | null>(null);
 
   const semuaKontak = useMemo(
     () => bangunKontak(data, user),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [data.pesan, user.nama, user.email],
   );
-  const kataKunci = cari.trim().toLowerCase();
+  const kataKunci = `${cari} ${pencarian}`.trim().toLowerCase();
   const kontak = semuaKontak.filter(
     (k) =>
       kataKunci === '' ||
@@ -202,6 +209,13 @@ export default function Chat(props: ModulProps) {
     setGalat('');
   };
 
+  // Gulir utas ke pesan terbaru setiap kali percakapan berganti atau
+  // ada pesan baru (temuan #8).
+  useEffect(() => {
+    const wadah = refWadahUtas.current;
+    if (wadah) wadah.scrollTop = wadah.scrollHeight;
+  }, [terpilih, utas.length, utas[utas.length - 1]?.id]);
+
   const pesanTerakhirSaya =
     utas.length > 0 ? utas[utas.length - 1] : null;
 
@@ -219,6 +233,16 @@ export default function Chat(props: ModulProps) {
         >
           <div className="border-b border-slate-200 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#0d2569]/60">
             Percakapan
+          </div>
+          <div className="border-b border-slate-200 px-3 py-2">
+            <input
+              type="search"
+              value={pencarian}
+              onChange={(e) => setPencarian(e.target.value)}
+              placeholder="Cari percakapan…"
+              aria-label="Cari percakapan"
+              className={`${inputClass} w-full`}
+            />
           </div>
           {kontak.length === 0 ? (
             <div className="p-4">
@@ -307,17 +331,33 @@ export default function Chat(props: ModulProps) {
                 </span>
               </div>
 
-              <div className="max-h-[55vh] flex-1 space-y-3 overflow-y-auto bg-slate-50 px-4 py-4">
+              <div
+                ref={refWadahUtas}
+                className="max-h-[55vh] flex-1 space-y-3 overflow-y-auto bg-slate-50 px-4 py-4"
+              >
                 {utas.length === 0 ? (
                   <PesanKosong teks="Belum ada pesan. Kirim pesan pertama Anda." />
                 ) : (
-                  utas.map((p) => {
+                  utas.map((p, i) => {
                     const saya = p.pengirim.email === kunciSaya;
+                    const tanggalPesan = p.tanggal.slice(0, 10);
+                    const gantiHari =
+                      i === 0 ||
+                      utas[i - 1].tanggal.slice(0, 10) !== tanggalPesan;
                     return (
-                      <div
-                        key={p.id}
-                        className={`flex ${saya ? 'justify-end' : 'justify-start'}`}
-                      >
+                      <Fragment key={p.id}>
+                        {gantiHari && (
+                          <div className="flex justify-center">
+                            <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#0d2569]/60">
+                              {tanggalPesan === hariIniIso()
+                                ? 'Hari ini'
+                                : formatTanggal(tanggalPesan)}
+                            </span>
+                          </div>
+                        )}
+                        <div
+                          className={`flex ${saya ? 'justify-end' : 'justify-start'}`}
+                        >
                         <div
                           className={`max-w-[75%] rounded-lg px-3 py-2 ${
                             saya
@@ -341,7 +381,8 @@ export default function Chat(props: ModulProps) {
                             {formatWaktuPesan(p.tanggal)}
                           </div>
                         </div>
-                      </div>
+                        </div>
+                      </Fragment>
                     );
                   })
                 )}
