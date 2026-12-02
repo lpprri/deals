@@ -273,14 +273,14 @@ cek(
   panelTampilan.includes('Penanggung jawab') &&
     panelTampilan.includes('Dibuat oleh') &&
     panelTampilan.includes('Prioritas') &&
-    panelTampilan.includes('<LabelTodo>Tanggal</LabelTodo>') &&
+    panelTampilan.includes('<LabelTodo htmlFor="todo-tanggal">Tanggal</LabelTodo>') &&
     panelTampilan.includes('<option value="hari-ini">Hari ini</option>') &&
     panelTampilan.includes('<option value="terlambat">Terlambat</option>') &&
     panelTampilan.includes('<option value="mendatang">Mendatang</option>'),
 );
 cek(
   'Panel Tampilan: baris "Cakupan" pertama di Filter (Tugas saya / Semua tugas)',
-  panelTampilan.includes('<LabelTodo>Cakupan</LabelTodo>') &&
+  panelTampilan.includes('<LabelTodo htmlFor="todo-cakupan">Cakupan</LabelTodo>') &&
     panelTampilan.includes('<option value="saya">Tugas saya</option>') &&
     panelTampilan.includes('<option value="semua">Semua tugas</option>') &&
     panelTampilan.indexOf('Cakupan') <

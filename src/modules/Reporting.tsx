@@ -804,8 +804,8 @@ export default function Reporting(props: ReportingProps) {
       <Kartu>
         <div className="flex flex-wrap items-end gap-4">
           <div>
-            <Label>Report Period</Label>
-            <select
+            <Label htmlFor="reporting-report-period">Report Period</Label>
+            <select id="reporting-report-period"
               value={periode}
               onChange={(e) => pilihPeriode(e.target.value)}
               className={inputClass}

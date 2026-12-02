@@ -185,8 +185,8 @@ export default function Ajukan({
           <JudulBagian>Request form</JudulBagian>
           <form onSubmit={kirim} className="mt-4 grid gap-4 md:grid-cols-2">
             <div>
-              <Label>Applicant name *</Label>
-              <input
+              <Label htmlFor="ajukan-applicant-name">Applicant name *</Label>
+              <input id="ajukan-applicant-name"
                 className={inputClass}
                 value={form.namaPemohon}
                 onChange={(e) =>
@@ -196,8 +196,8 @@ export default function Ajukan({
               />
             </div>
             <div>
-              <Label>Institution name *</Label>
-              <input
+              <Label htmlFor="ajukan-institution-name">Institution name *</Label>
+              <input id="ajukan-institution-name"
                 className={inputClass}
                 value={form.namaInstitusi}
                 onChange={(e) =>
@@ -207,8 +207,8 @@ export default function Ajukan({
               />
             </div>
             <div>
-              <Label>Contact email *</Label>
-              <input
+              <Label htmlFor="ajukan-contact-email">Contact email *</Label>
+              <input id="ajukan-contact-email"
                 className={inputClass}
                 type="email"
                 required
@@ -227,8 +227,8 @@ export default function Ajukan({
               )}
             </div>
             <div>
-              <Label>Phone</Label>
-              <input
+              <Label htmlFor="ajukan-phone">Phone</Label>
+              <input id="ajukan-phone"
                 className={inputClass}
                 type="tel"
                 value={form.kontakTelepon ?? ''}
@@ -239,8 +239,8 @@ export default function Ajukan({
               />
             </div>
             <div>
-              <Label>Request type *</Label>
-              <select
+              <Label htmlFor="ajukan-request-type">Request type *</Label>
+              <select id="ajukan-request-type"
                 className={inputClass}
                 value={form.jenis}
                 onChange={(e) =>
@@ -259,8 +259,8 @@ export default function Ajukan({
               </select>
             </div>
             <div>
-              <Label>Estimated value (Rp, optional)</Label>
-              <input
+              <Label htmlFor="ajukan-estimated-value-rp-optional">Estimated value (Rp, optional)</Label>
+              <input id="ajukan-estimated-value-rp-optional"
                 className={inputClass}
                 type="number"
                 min="0"
@@ -270,8 +270,8 @@ export default function Ajukan({
               />
             </div>
             <div className="md:col-span-2">
-              <Label>Request title *</Label>
-              <input
+              <Label htmlFor="ajukan-request-title">Request title *</Label>
+              <input id="ajukan-request-title"
                 className={inputClass}
                 value={form.judul}
                 onChange={(e) =>
@@ -281,8 +281,8 @@ export default function Ajukan({
               />
             </div>
             <div className="md:col-span-2">
-              <Label>Request details *</Label>
-              <textarea
+              <Label htmlFor="ajukan-request-details">Request details *</Label>
+              <textarea id="ajukan-request-details"
                 className={`${inputClass} min-h-24`}
                 value={form.uraian}
                 onChange={(e) =>

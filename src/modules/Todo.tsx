@@ -99,15 +99,17 @@ function TombolNavy({
 function TombolNetral({
   children,
   onClick,
+  type = 'button',
   disabled = false,
 }: {
   children: ReactNode;
   onClick?: () => void;
+  type?: 'button' | 'submit';
   disabled?: boolean;
 }) {
   return (
     <button
-      type="button"
+      type={type}
       onClick={onClick}
       disabled={disabled}
       className="rounded-md border border-[#e0e0e0] bg-white px-3 py-1.5 text-sm font-medium text-[#202020] hover:bg-[#f5f5f5] disabled:opacity-50"
@@ -134,7 +136,7 @@ function KartuPutih({
 
 /** Input netral ala Todoist. */
 const inputTodo =
-  'w-full rounded-md border border-[#e0e0e0] px-3 py-2 text-sm text-[#202020] outline-none focus:border-[#0D2569]';
+  'w-full rounded-md border border-[#e0e0e0] px-3 py-2 text-sm text-[#202020] outline-none focus:border-[#0D2569] focus-visible:outline-2 focus-visible:outline-[#0D2569]';
 
 /** Input tanggal teks DD/MM/YYYY (input date native menampilkan format
  * locale browser — mm/dd/yyyy di browser berbahasa Inggris — jadi tidak
@@ -178,9 +180,18 @@ function InputTanggal({
 }
 
 /** Label kecil abu-abu ala Todoist. */
-function LabelTodo({ children }: { children: ReactNode }) {
+function LabelTodo({
+  children,
+  htmlFor,
+}: {
+  children: ReactNode;
+  htmlFor?: string;
+}) {
   return (
-    <label className="mb-1 block text-xs font-semibold text-[#808080]">
+    <label
+      htmlFor={htmlFor}
+      className="mb-1 block text-xs font-semibold text-[#808080]"
+    >
       {children}
     </label>
   );
@@ -1275,8 +1286,8 @@ function PanelTampilan(props: {
         {sortTerbuka && (
           <div className="mt-2 space-y-3">
             <div>
-              <LabelTodo>Kelompokkan</LabelTodo>
-              <select
+              <LabelTodo htmlFor="todo-kelompokkan">Kelompokkan</LabelTodo>
+              <select id="todo-kelompokkan"
                 className={inputTodo}
                 value={p.kelompok}
                 onChange={(e) => p.onKelompok(e.target.value as KelompokTugas)}
@@ -1291,8 +1302,8 @@ function PanelTampilan(props: {
               </select>
             </div>
             <div>
-              <LabelTodo>Urutkan</LabelTodo>
-              <select
+              <LabelTodo htmlFor="todo-urutkan">Urutkan</LabelTodo>
+              <select id="todo-urutkan"
                 className={inputTodo}
                 value={p.urutan}
                 onChange={(e) => p.onUrutan(e.target.value as UrutanTugas)}
@@ -1322,8 +1333,8 @@ function PanelTampilan(props: {
         {filterTerbuka && (
           <div className="mt-2 space-y-3">
             <div>
-              <LabelTodo>Cakupan</LabelTodo>
-              <select
+              <LabelTodo htmlFor="todo-cakupan">Cakupan</LabelTodo>
+              <select id="todo-cakupan"
                 className={inputTodo}
                 value={p.cakupan}
                 onChange={(e) => p.onCakupan(e.target.value as 'saya' | 'semua')}
@@ -1334,8 +1345,8 @@ function PanelTampilan(props: {
               </select>
             </div>
             <div>
-              <LabelTodo>Penanggung jawab</LabelTodo>
-              <select
+              <LabelTodo htmlFor="todo-penanggung-jawab">Penanggung jawab</LabelTodo>
+              <select id="todo-penanggung-jawab"
                 className={inputTodo}
                 value={p.filterPemilik}
                 onChange={(e) => p.onFilterPemilik(e.target.value)}
@@ -1349,8 +1360,8 @@ function PanelTampilan(props: {
               </select>
             </div>
             <div>
-              <LabelTodo>Dibuat oleh</LabelTodo>
-              <select
+              <LabelTodo htmlFor="todo-dibuat-oleh">Dibuat oleh</LabelTodo>
+              <select id="todo-dibuat-oleh"
                 className={inputTodo}
                 value={p.filterDibuat}
                 onChange={(e) => p.onFilterDibuat(e.target.value)}
@@ -1364,8 +1375,8 @@ function PanelTampilan(props: {
               </select>
             </div>
             <div>
-              <LabelTodo>Prioritas</LabelTodo>
-              <select
+              <LabelTodo htmlFor="todo-prioritas">Prioritas</LabelTodo>
+              <select id="todo-prioritas"
                 className={inputTodo}
                 value={p.filterPrioritas}
                 onChange={(e) => p.onFilterPrioritas(e.target.value)}
@@ -1378,8 +1389,8 @@ function PanelTampilan(props: {
               </select>
             </div>
             <div>
-              <LabelTodo>Tanggal</LabelTodo>
-              <select
+              <LabelTodo htmlFor="todo-tanggal">Tanggal</LabelTodo>
+              <select id="todo-tanggal"
                 className={inputTodo}
                 value={p.filterTanggal}
                 onChange={(e) =>
@@ -1539,15 +1550,18 @@ function QuickAdd(props: {
         className="mt-16 w-full max-w-[560px] rounded-xl border border-[#e6e6e6] bg-white p-4 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
         onClick={(e) => e.stopPropagation()}
       >
-      <div className="space-y-3">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          simpan();
+        }}
+        className="space-y-3"
+      >
         <input
           ref={inputJudul}
           className="w-full border-0 px-0 py-1 text-base font-medium text-[#202020] outline-none placeholder:text-[#a8a8a8]" 
           value={judul}
           onChange={(e) => setJudul(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') simpan();
-          }}
           placeholder="Nama tugas"
         />
         {tampilDeskripsi ? (
@@ -1637,8 +1651,8 @@ function QuickAdd(props: {
               </div>
             </div>
             <div>
-              <LabelTodo>Pengulangan</LabelTodo>
-              <select
+              <LabelTodo htmlFor="todo-pengulangan">Pengulangan</LabelTodo>
+              <select id="todo-pengulangan"
                 className={inputTodo}
                 value={pengulangan}
                 onChange={(e) => setPengulangan(e.target.value)}
@@ -1650,8 +1664,8 @@ function QuickAdd(props: {
               </select>
             </div>
             <div>
-              <LabelTodo>Pengingat</LabelTodo>
-              <input
+              <LabelTodo htmlFor="todo-pengingat">Pengingat</LabelTodo>
+              <input id="todo-pengingat"
                 className={inputTodo}
                 type="datetime-local"
                 value={pengingat}
@@ -1667,9 +1681,9 @@ function QuickAdd(props: {
         )}
         <div className="flex justify-end gap-2">
           <TombolNetral onClick={props.onBatal}>Batal</TombolNetral>
-          <TombolNavy onClick={simpan}>Tambah tugas</TombolNavy>
+          <TombolNavy type="submit">Tambah tugas</TombolNavy>
         </div>
-      </div>
+      </form>
       </div>
     </div>
   );
@@ -2359,8 +2373,8 @@ function DialogTugas(props: {
               />
             </div>
             <div>
-              <LabelTodo>Deskripsi</LabelTodo>
-              <textarea
+              <LabelTodo htmlFor="todo-deskripsi">Deskripsi</LabelTodo>
+              <textarea id="todo-deskripsi"
                 className={`${inputTodo} min-h-20`}
                 value={deskripsi}
                 onChange={(e) => setDeskripsi(e.target.value)}
@@ -2419,18 +2433,21 @@ function DialogTugas(props: {
                   </li>
                 ))}
               </ul>
-              <div className="mt-2 flex gap-2">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  tambahSub();
+                }}
+                className="mt-2 flex gap-2"
+              >
                 <input
                   className={inputTodo}
                   value={subBaru}
                   onChange={(e) => setSubBaru(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') tambahSub();
-                  }}
                   placeholder="Tambah sub-tugas"
                 />
-                <TombolNetral onClick={tambahSub}>+ Tambah</TombolNetral>
-              </div>
+                <TombolNetral type="submit">+ Tambah</TombolNetral>
+              </form>
             </div>
 
             <div>
@@ -2446,18 +2463,21 @@ function DialogTugas(props: {
                   </li>
                 ))}
               </ul>
-              <div className="mt-2 flex gap-2">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  tambahKomentar();
+                }}
+                className="mt-2 flex gap-2"
+              >
                 <input
                   className={inputTodo}
                   value={komentarBaru}
                   onChange={(e) => setKomentarBaru(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') tambahKomentar();
-                  }}
                   placeholder="Tambahkan komentar…"
                 />
-                <TombolNetral onClick={tambahKomentar}>Kirim</TombolNetral>
-              </div>
+                <TombolNetral type="submit">Kirim</TombolNetral>
+              </form>
             </div>
 
             {aktivitas.length > 0 && (
@@ -2503,8 +2523,8 @@ function DialogTugas(props: {
               </div>
             </div>
             <div>
-              <LabelTodo>Proyek</LabelTodo>
-              <select
+              <LabelTodo htmlFor="todo-proyek">Proyek</LabelTodo>
+              <select id="todo-proyek"
                 className={inputTodo}
                 value={t.proyek ?? ''}
                 onChange={(e) =>
@@ -2524,8 +2544,8 @@ function DialogTugas(props: {
             </div>
             {bagianPilihan.length > 0 && (
               <div>
-                <LabelTodo>Bagian</LabelTodo>
-                <select
+                <LabelTodo htmlFor="todo-bagian">Bagian</LabelTodo>
+                <select id="todo-bagian"
                   className={inputTodo}
                   value={t.bagian ?? ''}
                   onChange={(e) =>
@@ -2542,8 +2562,8 @@ function DialogTugas(props: {
               </div>
             )}
             <div>
-              <LabelTodo>Penanggung jawab</LabelTodo>
-              <select
+              <LabelTodo htmlFor="todo-penanggung-jawab-2">Penanggung jawab</LabelTodo>
+              <select id="todo-penanggung-jawab-2"
                 className={inputTodo}
                 value={t.pemilik}
                 onChange={(e) => ubah({ pemilik: e.target.value })}
@@ -2589,8 +2609,8 @@ function DialogTugas(props: {
               </div>
             </div>
             <div>
-              <LabelTodo>Pengulangan</LabelTodo>
-              <select
+              <LabelTodo htmlFor="todo-pengulangan-2">Pengulangan</LabelTodo>
+              <select id="todo-pengulangan-2"
                 className={inputTodo}
                 value={t.pengulangan ?? 'tidak'}
                 onChange={(e) =>
@@ -2628,8 +2648,8 @@ function DialogTugas(props: {
               </div>
             </div>
             <div>
-              <LabelTodo>Pengingat</LabelTodo>
-              <input
+              <LabelTodo htmlFor="todo-pengingat-2">Pengingat</LabelTodo>
+              <input id="todo-pengingat-2"
                 className={inputTodo}
                 type="datetime-local"
                 value={t.pengingat ?? ''}

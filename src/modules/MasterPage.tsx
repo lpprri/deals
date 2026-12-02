@@ -1452,6 +1452,12 @@ function BagianUndangKlien({
 
   return (
     <Kartu>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          tanganiUndang();
+        }}
+      >
       <JudulBagian>Undang Akun Klien</JudulBagian>
       <p className="mt-2 text-sm text-[#0d2569]/70">
         Buat akun klien dan operator. Klien juga bisa mendaftar sendiri
@@ -1476,10 +1482,10 @@ function BagianUndangKlien({
       ) : (
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-sm font-bold text-[#0d2569]">
+            <label className="mb-1.5 block text-sm font-bold text-[#0d2569]" htmlFor="master-peran">
               Peran
             </label>
-            <select
+            <select id="master-peran"
               className="w-full rounded-md border border-[#0d2569]/20 bg-white px-3 py-2 text-sm text-[#0d2569]"
               value={peran}
               onChange={(e) =>
@@ -1492,10 +1498,10 @@ function BagianUndangKlien({
             </select>
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-bold text-[#0d2569]">
+            <label className="mb-1.5 block text-sm font-bold text-[#0d2569]" htmlFor="master-uid-auth">
               UID Auth *
             </label>
-            <input
+            <input id="master-uid-auth"
               className="w-full rounded-md border border-[#0d2569]/20 bg-white px-3 py-2 text-sm text-[#0d2569]"
               value={uidAuth}
               onChange={(e) => setUidAuth(e.target.value)}
@@ -1504,10 +1510,10 @@ function BagianUndangKlien({
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-bold text-[#0d2569]">
+            <label className="mb-1.5 block text-sm font-bold text-[#0d2569]" htmlFor="master-email-auth">
               Email Auth *
             </label>
-            <input
+            <input id="master-email-auth"
               className="w-full rounded-md border border-[#0d2569]/20 bg-white px-3 py-2 text-sm text-[#0d2569]"
               type="email"
               value={email}
@@ -1517,10 +1523,10 @@ function BagianUndangKlien({
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-bold text-[#0d2569]">
+            <label className="mb-1.5 block text-sm font-bold text-[#0d2569]" htmlFor="master-nama">
               Nama *
             </label>
-            <input
+            <input id="master-nama"
               className="w-full rounded-md border border-[#0d2569]/20 bg-white px-3 py-2 text-sm text-[#0d2569]"
               value={nama}
               onChange={(e) => setNama(e.target.value)}
@@ -1529,10 +1535,10 @@ function BagianUndangKlien({
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-bold text-[#0d2569]">
+            <label className="mb-1.5 block text-sm font-bold text-[#0d2569]" htmlFor="master-jabatan">
               Jabatan
             </label>
-            <input
+            <input id="master-jabatan"
               className="w-full rounded-md border border-[#0d2569]/20 bg-white px-3 py-2 text-sm text-[#0d2569]"
               value={jabatan}
               onChange={(e) => setJabatan(e.target.value)}
@@ -1542,10 +1548,10 @@ function BagianUndangKlien({
           </div>
           {peran === 'client' && (
             <div>
-              <label className="mb-1.5 block text-sm font-bold text-[#0d2569]">
+              <label className="mb-1.5 block text-sm font-bold text-[#0d2569]" htmlFor="master-data-klien">
                 Data klien *
               </label>
-              <select
+              <select id="master-data-klien"
                 className="w-full rounded-md border border-[#0d2569]/20 bg-white px-3 py-2 text-sm text-[#0d2569]"
                 value={klienId}
                 onChange={(e) => setKlienId(e.target.value)}
@@ -1564,7 +1570,7 @@ function BagianUndangKlien({
         </div>
       )}
       <div className="mt-4">
-        <TombolUtama onClick={tanganiUndang} disabled={proses || !onUndangKlien}>
+        <TombolUtama type="submit" disabled={proses || !onUndangKlien}>
           {proses ? 'Menautkan akun…' : 'Tautkan akun'}
         </TombolUtama>
       </div>
@@ -1576,6 +1582,7 @@ function BagianUndangKlien({
       {sukses && (
         <p className="mt-3 text-sm font-semibold text-[#0d2569]">{sukses}</p>
       )}
+      </form>
     </Kartu>
   );
 }
@@ -1664,6 +1671,12 @@ function BagianBuatAkunInternal({
 
   return (
     <Kartu>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          tanganiBuat();
+        }}
+      >
       <JudulBagian>Buat Akun Internal</JudulBagian>
       <p className="mt-2 text-sm text-[#0d2569]/70">
         Buat akun Operator atau Admin. Akun dibuat di sini, di dalam
@@ -1674,10 +1687,10 @@ function BagianBuatAkunInternal({
       </p>
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-[#0d2569]">
+          <label className="mb-1.5 block text-sm font-bold text-[#0d2569]" htmlFor="master-peran-2">
             Peran *
           </label>
-          <select
+          <select id="master-peran-2"
             className="w-full rounded-md border border-[#0d2569]/20 bg-white px-3 py-2 text-sm text-[#0d2569]"
             value={peran}
             onChange={(e) =>
@@ -1690,10 +1703,10 @@ function BagianBuatAkunInternal({
           </select>
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-[#0d2569]">
+          <label className="mb-1.5 block text-sm font-bold text-[#0d2569]" htmlFor="master-email">
             Email *
           </label>
-          <input
+          <input id="master-email"
             className="w-full rounded-md border border-[#0d2569]/20 bg-white px-3 py-2 text-sm text-[#0d2569]"
             type="email"
             value={email}
@@ -1703,10 +1716,10 @@ function BagianBuatAkunInternal({
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-[#0d2569]">
+          <label className="mb-1.5 block text-sm font-bold text-[#0d2569]" htmlFor="master-kata-sandi">
             Kata sandi *
           </label>
-          <input
+          <input id="master-kata-sandi"
             className="w-full rounded-md border border-[#0d2569]/20 bg-white px-3 py-2 text-sm text-[#0d2569]"
             type="password"
             value={kataSandi}
@@ -1716,10 +1729,10 @@ function BagianBuatAkunInternal({
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-[#0d2569]">
+          <label className="mb-1.5 block text-sm font-bold text-[#0d2569]" htmlFor="master-nama-2">
             Nama *
           </label>
-          <input
+          <input id="master-nama-2"
             className="w-full rounded-md border border-[#0d2569]/20 bg-white px-3 py-2 text-sm text-[#0d2569]"
             type="text"
             value={nama}
@@ -1729,10 +1742,10 @@ function BagianBuatAkunInternal({
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-[#0d2569]">
+          <label className="mb-1.5 block text-sm font-bold text-[#0d2569]" htmlFor="master-jabatan-2">
             Jabatan
           </label>
-          <input
+          <input id="master-jabatan-2"
             className="w-full rounded-md border border-[#0d2569]/20 bg-white px-3 py-2 text-sm text-[#0d2569]"
             type="text"
             value={jabatan}
@@ -1743,7 +1756,7 @@ function BagianBuatAkunInternal({
         </div>
       </div>
       <div className="mt-4">
-        <TombolUtama onClick={tanganiBuat} disabled={proses || !onBuatAkunInternal}>
+        <TombolUtama type="submit" disabled={proses || !onBuatAkunInternal}>
           {proses ? 'Membuat akun…' : 'Buat akun'}
         </TombolUtama>
       </div>
@@ -1755,6 +1768,7 @@ function BagianBuatAkunInternal({
       {sukses && (
         <p className="mt-3 text-sm font-semibold text-[#0d2569]">{sukses}</p>
       )}
+      </form>
     </Kartu>
   );
 }

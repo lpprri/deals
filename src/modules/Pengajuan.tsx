@@ -138,8 +138,8 @@ export default function Pengajuan(props: ModulProps) {
       ) : (
         <>
           <div>
-            <Label>Filter berdasarkan tahap</Label>
-            <select
+            <Label htmlFor="pengajuan-filter-berdasarkan-tahap">Filter berdasarkan tahap</Label>
+            <select id="pengajuan-filter-berdasarkan-tahap"
               className={`${inputClass} max-w-xs`}
               value={filterTahap}
               onChange={(e) => setFilterTahap(e.target.value)}
@@ -346,8 +346,8 @@ function AntreanPortalKlien({ data, user, actions, cari }: ModulProps) {
               penawaran → pesanan → kontrak).
             </p>
             <div className="mt-3">
-              <Label>Catatan operator (wajib diisi bila menolak)</Label>
-              <textarea
+              <Label htmlFor="pengajuan-catatan-operator-wajib-diisi-bila-menolak">Catatan operator (wajib diisi bila menolak)</Label>
+              <textarea id="pengajuan-catatan-operator-wajib-diisi-bila-menolak"
                 className={`${inputClass} min-h-20`}
                 value={catatan}
                 onChange={(e) => setCatatan(e.target.value)}
@@ -381,8 +381,8 @@ function AntreanPortalKlien({ data, user, actions, cari }: ModulProps) {
   return (
     <div className="space-y-4">
       <div>
-        <Label>Filter berdasarkan status</Label>
-        <select
+        <Label htmlFor="pengajuan-filter-berdasarkan-status">Filter berdasarkan status</Label>
+        <select id="pengajuan-filter-berdasarkan-status"
           className={`${inputClass} max-w-xs`}
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
@@ -577,8 +577,8 @@ function DetailPengajuan({
           </div>
           {tahapTolak && (
             <div className="mt-4">
-              <Label>Alasan penolakan *</Label>
-              <textarea
+              <Label htmlFor="pengajuan-alasan-penolakan">Alasan penolakan *</Label>
+              <textarea id="pengajuan-alasan-penolakan"
                 className={`${inputClass} min-h-20`}
                 value={alasanTolak}
                 onChange={(e) => setAlasanTolak(e.target.value)}
@@ -687,11 +687,17 @@ function FormPengajuan({
 
   return (
     <Kartu>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          simpan();
+        }}
+      >
       <JudulBagian>Tambah pengajuan</JudulBagian>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <div>
-          <Label>Jenis *</Label>
-          <select
+          <Label htmlFor="pengajuan-jenis">Jenis *</Label>
+          <select id="pengajuan-jenis"
             className={inputClass}
             value={form.jenis}
             onChange={(e) =>
@@ -706,8 +712,8 @@ function FormPengajuan({
           </select>
         </div>
         <div>
-          <Label>Pemohon *</Label>
-          <input
+          <Label htmlFor="pengajuan-pemohon">Pemohon *</Label>
+          <input id="pengajuan-pemohon"
             className={inputClass}
             value={form.pemohon}
             onChange={(e) => ubahTeks('pemohon', e.target.value)}
@@ -715,8 +721,8 @@ function FormPengajuan({
           />
         </div>
         <div>
-          <Label>Tanggal diterima *</Label>
-          <input
+          <Label htmlFor="pengajuan-tanggal-diterima">Tanggal diterima *</Label>
+          <input id="pengajuan-tanggal-diterima"
             className={inputClass}
             type="date"
             value={form.tanggalMasuk}
@@ -724,8 +730,8 @@ function FormPengajuan({
           />
         </div>
         <div>
-          <Label>Penanggung jawab *</Label>
-          <input
+          <Label htmlFor="pengajuan-penanggung-jawab">Penanggung jawab *</Label>
+          <input id="pengajuan-penanggung-jawab"
             className={inputClass}
             value={form.penanggungJawab}
             onChange={(e) => ubahTeks('penanggungJawab', e.target.value)}
@@ -733,8 +739,8 @@ function FormPengajuan({
           />
         </div>
         <div className="md:col-span-2">
-          <Label>Kebutuhan *</Label>
-          <textarea
+          <Label htmlFor="pengajuan-kebutuhan">Kebutuhan *</Label>
+          <textarea id="pengajuan-kebutuhan"
             className={`${inputClass} min-h-20`}
             value={form.kebutuhan}
             onChange={(e) => ubahTeks('kebutuhan', e.target.value)}
@@ -742,8 +748,8 @@ function FormPengajuan({
           />
         </div>
         <div>
-          <Label>Nilai perkiraan (Rp, opsional)</Label>
-          <input
+          <Label htmlFor="pengajuan-nilai-perkiraan-rp-opsional">Nilai perkiraan (Rp, opsional)</Label>
+          <input id="pengajuan-nilai-perkiraan-rp-opsional"
             className={inputClass}
             type="number"
             min="0"
@@ -760,9 +766,10 @@ function FormPengajuan({
         </p>
       )}
       <div className="mt-4 flex gap-2">
-        <TombolUtama onClick={simpan}>Simpan pengajuan</TombolUtama>
+        <TombolUtama type="submit">Simpan pengajuan</TombolUtama>
         <TombolSekunder onClick={onBatal}>Batal</TombolSekunder>
       </div>
+      </form>
     </Kartu>
   );
 }
