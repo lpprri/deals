@@ -187,7 +187,7 @@ export function TombolUtama({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className="rounded-md bg-[#2573e2] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+      className="rounded-md bg-[#2573e2] px-4 py-2 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d2569] disabled:opacity-50"
     >
       {children}
     </button>
@@ -197,18 +197,20 @@ export function TombolUtama({
 export function TombolSekunder({
   children,
   onClick,
+  type = 'button',
   disabled = false,
 }: {
   children: ReactNode;
   onClick?: () => void;
+  type?: 'button' | 'submit';
   disabled?: boolean;
 }) {
   return (
     <button
-      type="button"
+      type={type}
       onClick={onClick}
       disabled={disabled}
-      className="rounded-md border border-[#2573e2] bg-white px-3 py-1.5 text-sm font-semibold text-[#0d2569] disabled:opacity-50"
+      className="rounded-md border border-[#2573e2] bg-white px-3 py-1.5 text-sm font-semibold text-[#0d2569] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d2569] disabled:opacity-50"
     >
       {children}
     </button>
@@ -225,12 +227,15 @@ export function TabBar({
   onPilih: (id: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-1 border-b border-[#2573e2]/20">
+    <div role="tablist" className="flex flex-wrap gap-1 border-b border-[#2573e2]/20">
       {tabs.map((t) => (
         <button
           key={t.id}
+          type="button"
+          role="tab"
+          aria-selected={t.id === aktif}
           onClick={() => onPilih(t.id)}
-          className={`px-3 py-2 text-sm font-semibold ${
+          className={`px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d2569] ${
             t.id === aktif
               ? 'border-b-2 border-[#2573e2] text-[#2573e2]'
               : 'text-[#0d2569]/60 hover:text-[#0d2569]'
@@ -260,12 +265,25 @@ export function Peringatan({ teks }: { teks: string }) {
   );
 }
 
-export function Label({ children }: { children: ReactNode }) {
-  return <label className="mb-1 block text-xs font-semibold text-[#0d2569]/70">{children}</label>;
+export function Label({
+  children,
+  htmlFor,
+}: {
+  children: ReactNode;
+  htmlFor?: string;
+}) {
+  return (
+    <label
+      htmlFor={htmlFor}
+      className="mb-1 block text-xs font-semibold text-[#0d2569]/70"
+    >
+      {children}
+    </label>
+  );
 }
 
 export const inputClass =
-  'w-full rounded-md border border-[#2573e2]/40 px-3 py-2 text-sm text-[#0d2569] outline-none focus:border-[#2573e2]';
+  'w-full rounded-md border border-[#2573e2]/40 px-3 py-2 text-sm text-[#0d2569] outline-none focus:border-[#2573e2] focus-visible:outline-2 focus-visible:outline-[#0d2569]';
 
 /**
  * Pola tabel bersama — DashStack (referensi Figma 14/11/2026): kartu putih
@@ -326,7 +344,7 @@ export function Td({
   );
 }
 
-/** Baris isi tabel: hover tint Biru sangat tipis. `onClick` untuk baris yang bisa diklik (ditambah `cursor-pointer`). */
+/** Baris isi tabel: hover tint Biru sangat tipis. `onClick` untuk baris yang bisa diklik (ditambah `cursor-pointer`). Baris yang bisa diklik juga bisa diakses keyboard (temuan #12 audit 25/11/2026): fokus Tab + Enter/Space memicu aksi yang sama. */
 export function Baris({
   children,
   onClick,
@@ -339,7 +357,19 @@ export function Baris({
   return (
     <tr
       onClick={onClick}
-      className={`hover:bg-[#2573e2]/5 ${onClick ? 'cursor-pointer' : ''} ${className}`}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
+      aria-selected={onClick ? false : undefined}
+      className={`hover:bg-[#2573e2]/5 ${onClick ? 'cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0d2569]' : ''} ${className}`}
     >
       {children}
     </tr>

@@ -319,8 +319,8 @@ export default function Revenue(props: ModulProps) {
           <Kartu>
             <div className="flex flex-wrap items-end gap-3">
               <div>
-                <Label>Saring berdasarkan status</Label>
-                <select
+                <Label htmlFor="revenue-saring-berdasarkan-status">Saring berdasarkan status</Label>
+                <select id="revenue-saring-berdasarkan-status"
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
                   className={inputClass}
@@ -507,7 +507,13 @@ export default function Revenue(props: ModulProps) {
               )}
 
               {bolehAksi(user.peran, 'catatPembayaran') && (
-                <div className="mt-6 rounded-md border border-[#2573e2]/20 bg-[#2573e2]/5 p-4">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    simpanPembayaran();
+                  }}
+                  className="mt-6 rounded-md border border-[#2573e2]/20 bg-[#2573e2]/5 p-4"
+                >
                   <h3 className="text-sm font-bold text-[#0d2569]">
                     Catat Pembayaran
                   </h3>
@@ -516,8 +522,8 @@ export default function Revenue(props: ModulProps) {
                   </p>
                   <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <Label>Tanggal Bayar</Label>
-                      <input
+                      <Label htmlFor="revenue-tanggal-bayar">Tanggal Bayar</Label>
+                      <input id="revenue-tanggal-bayar"
                         type="date"
                         value={tanggalBayar}
                         onChange={(e) => setTanggalBayar(e.target.value)}
@@ -525,8 +531,8 @@ export default function Revenue(props: ModulProps) {
                       />
                     </div>
                     <div>
-                      <Label>Jumlah (Rp)</Label>
-                      <input
+                      <Label htmlFor="revenue-jumlah-rp">Jumlah (Rp)</Label>
+                      <input id="revenue-jumlah-rp"
                         type="number"
                         min={1}
                         value={jumlahBayar}
@@ -540,8 +546,8 @@ export default function Revenue(props: ModulProps) {
                       </p>
                     </div>
                     <div>
-                      <Label>Metode</Label>
-                      <select
+                      <Label htmlFor="revenue-metode">Metode</Label>
+                      <select id="revenue-metode"
                         value={metodeBayar}
                         onChange={(e) => setMetodeBayar(e.target.value)}
                         className={inputClass}
@@ -554,8 +560,8 @@ export default function Revenue(props: ModulProps) {
                       </select>
                     </div>
                     <div>
-                      <Label>Penyetor</Label>
-                      <input
+                      <Label htmlFor="revenue-penyetor">Penyetor</Label>
+                      <input id="revenue-penyetor"
                         type="text"
                         value={penyetor}
                         onChange={(e) => setPenyetor(e.target.value)}
@@ -564,8 +570,8 @@ export default function Revenue(props: ModulProps) {
                       />
                     </div>
                     <div className="sm:col-span-2">
-                      <Label>Bukti Setor (opsional)</Label>
-                      <input
+                      <Label htmlFor="revenue-bukti-setor-opsional">Bukti Setor (opsional)</Label>
+                      <input id="revenue-bukti-setor-opsional"
                         type="text"
                         value={buktiSetor}
                         onChange={(e) => setBuktiSetor(e.target.value)}
@@ -583,23 +589,29 @@ export default function Revenue(props: ModulProps) {
                     <p className="mt-3 text-sm text-[#0d2569]/70">{suksesBayar}</p>
                   )}
                   <div className="mt-3">
-                    <TombolUtama onClick={simpanPembayaran}>
+                    <TombolUtama type="submit">
                       Simpan Pembayaran
                     </TombolUtama>
                   </div>
-                </div>
+                </form>
               )}
 
               {bolehAksi(user.peran, 'tambahDenda') && (
-                <div className="mt-4 rounded-md border border-[#2573e2]/20 bg-[#2573e2]/5 p-4">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    simpanDenda();
+                  }}
+                  className="mt-4 rounded-md border border-[#2573e2]/20 bg-[#2573e2]/5 p-4"
+                >
                   <h3 className="text-sm font-bold text-[#0d2569]">Tambah Denda</h3>
                   <p className="mt-1 text-xs text-[#0d2569]/60">
                     Denda keterlambatan dicatat manual; rumus dan tarif resminya belum dikonfirmasi (Q-03).
                   </p>
                   <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <Label>Jumlah Denda (Rp)</Label>
-                      <input
+                      <Label htmlFor="revenue-jumlah-denda-rp">Jumlah Denda (Rp)</Label>
+                      <input id="revenue-jumlah-denda-rp"
                         type="number"
                         min={1}
                         value={jumlahDenda}
@@ -609,8 +621,8 @@ export default function Revenue(props: ModulProps) {
                       />
                     </div>
                     <div>
-                      <Label>Dasar (wajib diisi)</Label>
-                      <textarea
+                      <Label htmlFor="revenue-dasar-wajib-diisi">Dasar (wajib diisi)</Label>
+                      <textarea id="revenue-dasar-wajib-diisi"
                         value={dasarDenda}
                         onChange={(e) => setDasarDenda(e.target.value)}
                         placeholder="Contoh: Jatuh tempo sejak 05/05/2026."
@@ -628,9 +640,9 @@ export default function Revenue(props: ModulProps) {
                     <p className="mt-3 text-sm text-[#0d2569]/70">{suksesDenda}</p>
                   )}
                   <div className="mt-3">
-                    <TombolUtama onClick={simpanDenda}>Simpan Denda</TombolUtama>
+                    <TombolUtama type="submit">Simpan Denda</TombolUtama>
                   </div>
-                </div>
+                </form>
               )}
             </Kartu>
           )}

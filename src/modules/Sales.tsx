@@ -3,7 +3,7 @@
 // Status dibedakan teks & ikon (StatusBadge), bukan warna baru.
 // Semua angka Analytics berasal dari hitungAnalitikSales(data).
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   Meeting as MeetingItem,
   Order as OrderItem,
@@ -139,8 +139,8 @@ export function TabProspek({ data, user, actions, cari }: ModulProps) {
 
       <div className="flex flex-wrap gap-4">
         <div>
-          <Label>Filter berdasarkan tahap</Label>
-          <select
+          <Label htmlFor="sales-filter-berdasarkan-tahap">Filter berdasarkan tahap</Label>
+          <select id="sales-filter-berdasarkan-tahap"
             className={`${inputClass} max-w-xs`}
             value={filterTahap}
             onChange={(e) => setFilterTahap(e.target.value)}
@@ -154,8 +154,8 @@ export function TabProspek({ data, user, actions, cari }: ModulProps) {
           </select>
         </div>
         <div>
-          <Label>Filter berdasarkan sumber</Label>
-          <select
+          <Label htmlFor="sales-filter-berdasarkan-sumber">Filter berdasarkan sumber</Label>
+          <select id="sales-filter-berdasarkan-sumber"
             className={`${inputClass} max-w-xs`}
             value={filterSumber}
             onChange={(e) => setFilterSumber(e.target.value)}
@@ -407,11 +407,17 @@ function DetailProspek({
 
       {bolehUbah && (
         <Kartu>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              pindahTahap();
+            }}
+          >
           <JudulBagian>Ubah tahap</JudulBagian>
           <div className="mt-3 grid gap-4 md:grid-cols-2">
             <div>
-              <Label>Tahap tujuan *</Label>
-              <select
+              <Label htmlFor="sales-tahap-tujuan">Tahap tujuan *</Label>
+              <select id="sales-tahap-tujuan"
                 className={inputClass}
                 value={tahapTarget}
                 onChange={(e) =>
@@ -428,8 +434,8 @@ function DetailProspek({
               </select>
             </div>
             <div>
-              <Label>Catatan tindak lanjut *</Label>
-              <input
+              <Label htmlFor="sales-catatan-tindak-lanjut">Catatan tindak lanjut *</Label>
+              <input id="sales-catatan-tindak-lanjut"
                 className={inputClass}
                 value={catatanTahap}
                 onChange={(e) => setCatatanTahap(e.target.value)}
@@ -438,18 +444,25 @@ function DetailProspek({
             </div>
           </div>
           <div className="mt-3">
-            <TombolUtama onClick={pindahTahap}>Ubah tahap</TombolUtama>
+            <TombolUtama type="submit">Ubah tahap</TombolUtama>
           </div>
+      </form>
         </Kartu>
       )}
 
       {bolehUbah && (
         <Kartu>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              tambahTindakLanjut();
+            }}
+          >
           <JudulBagian>Tambah tindak lanjut</JudulBagian>
           <div className="mt-3 grid gap-4 md:grid-cols-2">
             <div>
-              <Label>Tanggal *</Label>
-              <input
+              <Label htmlFor="sales-tanggal">Tanggal *</Label>
+              <input id="sales-tanggal"
                 className={inputClass}
                 type="date"
                 value={tlTanggal}
@@ -457,8 +470,8 @@ function DetailProspek({
               />
             </div>
             <div>
-              <Label>Catatan *</Label>
-              <input
+              <Label htmlFor="sales-catatan">Catatan *</Label>
+              <input id="sales-catatan"
                 className={inputClass}
                 value={tlCatatan}
                 onChange={(e) => setTlCatatan(e.target.value)}
@@ -467,10 +480,11 @@ function DetailProspek({
             </div>
           </div>
           <div className="mt-3">
-            <TombolUtama onClick={tambahTindakLanjut}>
+            <TombolUtama type="submit">
               Simpan tindak lanjut
             </TombolUtama>
           </div>
+      </form>
         </Kartu>
       )}
 
@@ -565,11 +579,17 @@ function FormProspek({
 
   return (
     <Kartu>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          simpan();
+        }}
+      >
       <JudulBagian>Tambah prospek</JudulBagian>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <div>
-          <Label>Nama instansi *</Label>
-          <input
+          <Label htmlFor="sales-nama-instansi">Nama instansi *</Label>
+          <input id="sales-nama-instansi"
             className={inputClass}
             value={form.namaInstansi}
             onChange={(e) => ubah('namaInstansi', e.target.value)}
@@ -577,8 +597,8 @@ function FormProspek({
           />
         </div>
         <div>
-          <Label>Nama kontak *</Label>
-          <input
+          <Label htmlFor="sales-nama-kontak">Nama kontak *</Label>
+          <input id="sales-nama-kontak"
             className={inputClass}
             value={form.kontakNama}
             onChange={(e) => ubah('kontakNama', e.target.value)}
@@ -586,8 +606,8 @@ function FormProspek({
           />
         </div>
         <div>
-          <Label>Jabatan kontak</Label>
-          <input
+          <Label htmlFor="sales-jabatan-kontak">Jabatan kontak</Label>
+          <input id="sales-jabatan-kontak"
             className={inputClass}
             value={form.kontakJabatan ?? ''}
             onChange={(e) => ubah('kontakJabatan', e.target.value)}
@@ -595,8 +615,8 @@ function FormProspek({
           />
         </div>
         <div>
-          <Label>Telepon *</Label>
-          <input
+          <Label htmlFor="sales-telepon">Telepon *</Label>
+          <input id="sales-telepon"
             className={inputClass}
             value={form.telepon}
             onChange={(e) => ubah('telepon', e.target.value)}
@@ -604,8 +624,8 @@ function FormProspek({
           />
         </div>
         <div>
-          <Label>Email</Label>
-          <input
+          <Label htmlFor="sales-email">Email</Label>
+          <input id="sales-email"
             className={inputClass}
             type="email"
             value={form.email ?? ''}
@@ -614,8 +634,8 @@ function FormProspek({
           />
         </div>
         <div>
-          <Label>Sumber *</Label>
-          <select
+          <Label htmlFor="sales-sumber">Sumber *</Label>
+          <select id="sales-sumber"
             className={inputClass}
             value={form.sumber}
             onChange={(e) => ubah('sumber', e.target.value)}
@@ -629,8 +649,8 @@ function FormProspek({
           </select>
         </div>
         <div>
-          <Label>Layanan yang diminati *</Label>
-          <select
+          <Label htmlFor="sales-layanan-yang-diminati">Layanan yang diminati *</Label>
+          <select id="sales-layanan-yang-diminati"
             className={inputClass}
             value={form.layananDiminati}
             onChange={(e) => ubah('layananDiminati', e.target.value)}
@@ -644,8 +664,8 @@ function FormProspek({
           </select>
         </div>
         <div>
-          <Label>Penanggung jawab *</Label>
-          <input
+          <Label htmlFor="sales-penanggung-jawab">Penanggung jawab *</Label>
+          <input id="sales-penanggung-jawab"
             className={inputClass}
             value={form.penanggungJawab}
             onChange={(e) => ubah('penanggungJawab', e.target.value)}
@@ -653,8 +673,8 @@ function FormProspek({
           />
         </div>
         <div>
-          <Label>Tanggal tindak lanjut</Label>
-          <input
+          <Label htmlFor="sales-tanggal-tindak-lanjut">Tanggal tindak lanjut</Label>
+          <input id="sales-tanggal-tindak-lanjut"
             className={inputClass}
             type="date"
             value={form.tanggalTindakLanjut ?? ''}
@@ -662,8 +682,8 @@ function FormProspek({
           />
         </div>
         <div>
-          <Label>Nilai perkiraan (Rp) *</Label>
-          <input
+          <Label htmlFor="sales-nilai-perkiraan-rp">Nilai perkiraan (Rp) *</Label>
+          <input id="sales-nilai-perkiraan-rp"
             className={inputClass}
             type="number"
             min="1"
@@ -673,8 +693,8 @@ function FormProspek({
           />
         </div>
         <div className="md:col-span-2">
-          <Label>Catatan</Label>
-          <textarea
+          <Label htmlFor="sales-catatan-2">Catatan</Label>
+          <textarea id="sales-catatan-2"
             className={`${inputClass} min-h-20`}
             value={form.catatan ?? ''}
             onChange={(e) => ubah('catatan', e.target.value)}
@@ -689,9 +709,10 @@ function FormProspek({
         </p>
       )}
       <div className="mt-4 flex gap-2">
-        <TombolUtama onClick={simpan}>Simpan prospek</TombolUtama>
+        <TombolUtama type="submit">Simpan prospek</TombolUtama>
         <TombolSekunder onClick={onBatal}>Batal</TombolSekunder>
       </div>
+      </form>
     </Kartu>
   );
 }
@@ -797,7 +818,13 @@ function PipelineCard({
       </p>
       <p className="text-xs text-[#0d2569]/70">{prospect.penanggungJawab}</p>
       {bolehUbah && (
-        <div className="mt-2 space-y-2">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            pindah();
+          }}
+          className="mt-2 space-y-2"
+        >
           <div className="flex gap-1">
             <TombolSekunder
               disabled={tahapSebelumnya === null}
@@ -842,11 +869,11 @@ function PipelineCard({
             onChange={(e) => setCatatan(e.target.value)}
             placeholder="Catatan perubahan tahap *"
           />
-          <TombolSekunder onClick={pindah}>Ubah tahap</TombolSekunder>
+          <TombolSekunder type="submit">Ubah tahap</TombolSekunder>
           {pesan !== '' && (
             <p className="text-xs font-semibold text-[#0d2569]">{pesan}</p>
           )}
-        </div>
+        </form>
       )}
     </div>
   );
@@ -1242,12 +1269,18 @@ export function FormQuotation({
 
   return (
     <Kartu>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          simpan();
+        }}
+      >
       <JudulBagian>Buat penawaran</JudulBagian>
       <Peringatan teks="Tarif diisi operator per baris layanan dan dibekukan sebagai cuplikan saat penawaran dibuat. Tarif tidak berubah bila data master berubah (pola yang sama seperti tarif layanan pada formulir kontrak Fase A)." />
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <div>
-          <Label>Prospek *</Label>
-          <select
+          <Label htmlFor="sales-prospek">Prospek *</Label>
+          <select id="sales-prospek"
             className={inputClass}
             value={prospectId}
             onChange={(e) => setProspectId(e.target.value)}
@@ -1260,8 +1293,8 @@ export function FormQuotation({
           </select>
         </div>
         <div>
-          <Label>Berlaku sampai *</Label>
-          <input
+          <Label htmlFor="sales-berlaku-sampai">Berlaku sampai *</Label>
+          <input id="sales-berlaku-sampai"
             className={inputClass}
             type="date"
             value={berlakuSampai}
@@ -1269,8 +1302,8 @@ export function FormQuotation({
           />
         </div>
         <div className="md:col-span-2">
-          <Label>Catatan</Label>
-          <input
+          <Label htmlFor="sales-catatan-3">Catatan</Label>
+          <input id="sales-catatan-3"
             className={inputClass}
             value={catatan}
             onChange={(e) => setCatatan(e.target.value)}
@@ -1289,8 +1322,8 @@ export function FormQuotation({
               className="grid gap-3 rounded-md border border-[#2573e2]/20 p-3 md:grid-cols-5"
             >
               <div>
-                <Label>Kategori *</Label>
-                <select
+                <Label htmlFor="sales-kategori">Kategori *</Label>
+                <select id="sales-kategori"
                   className={inputClass}
                   value={b.kategori}
                   onChange={(e) => ubahBaris(idx, 'kategori', e.target.value)}
@@ -1306,8 +1339,8 @@ export function FormQuotation({
                 </p>
               </div>
               <div>
-                <Label>Satuan *</Label>
-                <input
+                <Label htmlFor="sales-satuan">Satuan *</Label>
+                <input id="sales-satuan"
                   className={inputClass}
                   value={b.satuan}
                   onChange={(e) => ubahBaris(idx, 'satuan', e.target.value)}
@@ -1315,8 +1348,8 @@ export function FormQuotation({
                 />
               </div>
               <div>
-                <Label>Tarif (Rp) *</Label>
-                <input
+                <Label htmlFor="sales-tarif-rp">Tarif (Rp) *</Label>
+                <input id="sales-tarif-rp"
                   className={inputClass}
                   type="number"
                   min="1"
@@ -1326,8 +1359,8 @@ export function FormQuotation({
                 />
               </div>
               <div>
-                <Label>Jumlah *</Label>
-                <input
+                <Label htmlFor="sales-jumlah">Jumlah *</Label>
+                <input id="sales-jumlah"
                   className={inputClass}
                   type="number"
                   min="1"
@@ -1336,8 +1369,8 @@ export function FormQuotation({
                 />
               </div>
               <div>
-                <Label>Programa</Label>
-                <select
+                <Label htmlFor="sales-programa">Programa</Label>
+                <select id="sales-programa"
                   className={inputClass}
                   value={b.programa}
                   onChange={(e) => ubahBaris(idx, 'programa', e.target.value)}
@@ -1397,9 +1430,10 @@ export function FormQuotation({
         </p>
       )}
       <div className="mt-4 flex gap-2">
-        <TombolUtama onClick={simpan}>Simpan penawaran</TombolUtama>
+        <TombolUtama type="submit">Simpan penawaran</TombolUtama>
         <TombolSekunder onClick={onBatal}>Batal</TombolSekunder>
       </div>
+      </form>
     </Kartu>
   );
 }
@@ -2154,11 +2188,17 @@ function FormOrder({
 
   return (
     <Kartu>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          simpan();
+        }}
+      >
       <JudulBagian>Buat pesanan</JudulBagian>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <div>
-          <Label>Penawaran (disetujui) *</Label>
-          <select
+          <Label htmlFor="sales-penawaran-disetujui">Penawaran (disetujui) *</Label>
+          <select id="sales-penawaran-disetujui"
             className={inputClass}
             value={quotationId}
             onChange={(e) => setQuotationId(e.target.value)}
@@ -2172,8 +2212,8 @@ function FormOrder({
           </select>
         </div>
         <div>
-          <Label>Catatan</Label>
-          <input
+          <Label htmlFor="sales-catatan-4">Catatan</Label>
+          <input id="sales-catatan-4"
             className={inputClass}
             value={catatan}
             onChange={(e) => setCatatan(e.target.value)}
@@ -2188,9 +2228,10 @@ function FormOrder({
         </p>
       )}
       <div className="mt-4 flex gap-2">
-        <TombolUtama onClick={simpan}>Simpan pesanan</TombolUtama>
+        <TombolUtama type="submit">Simpan pesanan</TombolUtama>
         <TombolSekunder onClick={onBatal}>Batal</TombolSekunder>
       </div>
+      </form>
     </Kartu>
   );
 }
@@ -2394,8 +2435,8 @@ export function TabMeeting({ data, user, actions, cari }: ModulProps) {
 
       <div className="flex flex-wrap items-end gap-4">
         <div>
-          <Label>Filter berdasarkan waktu</Label>
-          <select
+          <Label htmlFor="sales-filter-berdasarkan-waktu">Filter berdasarkan waktu</Label>
+          <select id="sales-filter-berdasarkan-waktu"
             className={`${inputClass} max-w-xs`}
             value={filterWaktu}
             onChange={(e) =>
@@ -2554,6 +2595,30 @@ function FormMeeting({
     (meeting?.clientRepresentatives ?? []).join(', '),
   );
   const [tampilOpsiRri, setTampilOpsiRri] = useState(false);
+  const refOpsiRri = useRef<HTMLDivElement>(null);
+
+  // Temuan #49/#58 audit 25/11/2026: dropdown Perwakilan RRI menutup saat
+  // klik di luar panel atau tombol Esc.
+  useEffect(() => {
+    if (!tampilOpsiRri) return;
+    const tutupLuar = (e: MouseEvent) => {
+      if (
+        refOpsiRri.current &&
+        !refOpsiRri.current.contains(e.target as Node)
+      ) {
+        setTampilOpsiRri(false);
+      }
+    };
+    const tutupEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setTampilOpsiRri(false);
+    };
+    document.addEventListener('mousedown', tutupLuar);
+    document.addEventListener('keydown', tutupEsc);
+    return () => {
+      document.removeEventListener('mousedown', tutupLuar);
+      document.removeEventListener('keydown', tutupEsc);
+    };
+  }, [tampilOpsiRri]);
   const [error, setError] = useState('');
 
   const ubah = (
@@ -2677,11 +2742,17 @@ function FormMeeting({
 
   return (
     <Kartu>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          simpan();
+        }}
+      >
       <JudulBagian>{meeting ? 'Ubah pertemuan' : 'Tambah pertemuan'}</JudulBagian>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <div>
-          <Label>Tanggal *</Label>
-          <input
+          <Label htmlFor="sales-tanggal-2">Tanggal *</Label>
+          <input id="sales-tanggal-2"
             className={inputClass}
             type="date"
             value={form.tanggal}
@@ -2689,8 +2760,8 @@ function FormMeeting({
           />
         </div>
         <div>
-          <Label>Jam *</Label>
-          <input
+          <Label htmlFor="sales-jam">Jam *</Label>
+          <input id="sales-jam"
             className={inputClass}
             type="time"
             value={form.jam}
@@ -2698,8 +2769,8 @@ function FormMeeting({
           />
         </div>
         <div>
-          <Label>Prospek (pilih satu) *</Label>
-          <select
+          <Label htmlFor="sales-prospek-pilih-satu">Prospek (pilih satu) *</Label>
+          <select id="sales-prospek-pilih-satu"
             className={inputClass}
             value={form.prospectId ?? ''}
             onChange={(e) => pilihProspect(e.target.value)}
@@ -2713,8 +2784,8 @@ function FormMeeting({
           </select>
         </div>
         <div>
-          <Label>Klien (pilih satu) *</Label>
-          <select
+          <Label htmlFor="sales-klien-pilih-satu">Klien (pilih satu) *</Label>
+          <select id="sales-klien-pilih-satu"
             className={inputClass}
             value={form.klienId ?? ''}
             onChange={(e) => pilihKlien(e.target.value)}
@@ -2728,8 +2799,8 @@ function FormMeeting({
           </select>
         </div>
         <div className="md:col-span-2">
-          <Label>Alamat klien</Label>
-          <input
+          <Label htmlFor="sales-alamat-klien">Alamat klien</Label>
+          <input id="sales-alamat-klien"
             className={inputClass}
             value={form.alamatKlien}
             onChange={(e) => ubah('alamatKlien', e.target.value)}
@@ -2737,8 +2808,8 @@ function FormMeeting({
           />
         </div>
         <div className="md:col-span-2">
-          <Label>Perwakilan klien *</Label>
-          <input
+          <Label htmlFor="sales-perwakilan-klien">Perwakilan klien *</Label>
+          <input id="sales-perwakilan-klien"
             className={inputClass}
             value={wakilKlienTeks}
             onChange={(e) => setWakilKlienTeks(e.target.value)}
@@ -2746,8 +2817,8 @@ function FormMeeting({
           />
         </div>
         <div>
-          <Label>Narahubung *</Label>
-          <input
+          <Label htmlFor="sales-narahubung">Narahubung *</Label>
+          <input id="sales-narahubung"
             className={inputClass}
             value={form.contactPersonNama}
             onChange={(e) => ubah('contactPersonNama', e.target.value)}
@@ -2755,8 +2826,8 @@ function FormMeeting({
           />
         </div>
         <div>
-          <Label>Telepon narahubung</Label>
-          <input
+          <Label htmlFor="sales-telepon-narahubung">Telepon narahubung</Label>
+          <input id="sales-telepon-narahubung"
             className={inputClass}
             value={form.contactPersonTelepon}
             onChange={(e) => ubah('contactPersonTelepon', e.target.value)}
@@ -2764,8 +2835,8 @@ function FormMeeting({
           />
         </div>
         <div>
-          <Label>Email narahubung</Label>
-          <input
+          <Label htmlFor="sales-email-narahubung">Email narahubung</Label>
+          <input id="sales-email-narahubung"
             className={inputClass}
             value={form.contactPersonEmail ?? ''}
             onChange={(e) => ubah('contactPersonEmail', e.target.value)}
@@ -2774,10 +2845,12 @@ function FormMeeting({
         </div>
         <div className="md:col-span-2">
           <Label>Perwakilan RRI *</Label>
-          <div className="relative">
+          <div className="relative" ref={refOpsiRri}>
             <button
               type="button"
               className={`${inputClass} text-left`}
+              aria-expanded={tampilOpsiRri}
+              aria-haspopup="listbox"
               onClick={() => setTampilOpsiRri((v) => !v)}
             >
               {form.rriRepresentatives.length === 0
@@ -2804,8 +2877,8 @@ function FormMeeting({
           </div>
         </div>
         <div className="md:col-span-2">
-          <Label>Agenda *</Label>
-          <textarea
+          <Label htmlFor="sales-agenda">Agenda *</Label>
+          <textarea id="sales-agenda"
             className={`${inputClass} min-h-20`}
             value={form.agenda}
             onChange={(e) => ubah('agenda', e.target.value)}
@@ -2813,8 +2886,8 @@ function FormMeeting({
           />
         </div>
         <div className="md:col-span-2">
-          <Label>Hasil</Label>
-          <input
+          <Label htmlFor="sales-hasil">Hasil</Label>
+          <input id="sales-hasil"
             className={inputClass}
             value={form.hasil ?? ''}
             onChange={(e) => ubah('hasil', e.target.value)}
@@ -2829,11 +2902,12 @@ function FormMeeting({
         </p>
       )}
       <div className="mt-4 flex gap-2">
-        <TombolUtama onClick={simpan}>
+        <TombolUtama type="submit">
           {meeting ? 'Simpan perubahan' : 'Simpan pertemuan'}
         </TombolUtama>
         <TombolSekunder onClick={onBatal}>Batal</TombolSekunder>
       </div>
+      </form>
     </Kartu>
   );
 }

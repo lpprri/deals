@@ -513,11 +513,17 @@ function FormKlien({
 
   return (
     <Kartu>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          simpan();
+        }}
+      >
       <JudulBagian>Tambah klien</JudulBagian>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <div>
-          <Label>Nama *</Label>
-          <input
+          <Label htmlFor="deals-nama">Nama *</Label>
+          <input id="deals-nama"
             className={inputClass}
             value={form.nama}
             onChange={(e) => ubah('nama', e.target.value)}
@@ -525,8 +531,8 @@ function FormKlien({
           />
         </div>
         <div>
-          <Label>Jenis</Label>
-          <select
+          <Label htmlFor="deals-jenis">Jenis</Label>
+          <select id="deals-jenis"
             className={inputClass}
             value={form.jenis}
             onChange={(e) => ubah('jenis', e.target.value)}
@@ -539,8 +545,8 @@ function FormKlien({
           </select>
         </div>
         <div className="md:col-span-2">
-          <Label>Alamat</Label>
-          <input
+          <Label htmlFor="deals-alamat">Alamat</Label>
+          <input id="deals-alamat"
             className={inputClass}
             value={form.alamat}
             onChange={(e) => ubah('alamat', e.target.value)}
@@ -548,8 +554,8 @@ function FormKlien({
           />
         </div>
         <div>
-          <Label>Nama kontak</Label>
-          <input
+          <Label htmlFor="deals-nama-kontak">Nama kontak</Label>
+          <input id="deals-nama-kontak"
             className={inputClass}
             value={form.kontakNama}
             onChange={(e) => ubah('kontakNama', e.target.value)}
@@ -557,8 +563,8 @@ function FormKlien({
           />
         </div>
         <div>
-          <Label>Jabatan kontak</Label>
-          <input
+          <Label htmlFor="deals-jabatan-kontak">Jabatan kontak</Label>
+          <input id="deals-jabatan-kontak"
             className={inputClass}
             value={form.kontakJabatan}
             onChange={(e) => ubah('kontakJabatan', e.target.value)}
@@ -566,8 +572,8 @@ function FormKlien({
           />
         </div>
         <div>
-          <Label>Telepon *</Label>
-          <input
+          <Label htmlFor="deals-telepon">Telepon *</Label>
+          <input id="deals-telepon"
             className={inputClass}
             value={form.telepon}
             onChange={(e) => ubah('telepon', e.target.value)}
@@ -575,8 +581,8 @@ function FormKlien({
           />
         </div>
         <div>
-          <Label>Email</Label>
-          <input
+          <Label htmlFor="deals-email">Email</Label>
+          <input id="deals-email"
             className={inputClass}
             type="email"
             value={form.email}
@@ -585,8 +591,8 @@ function FormKlien({
           />
         </div>
         <div>
-          <Label>NPWP</Label>
-          <input
+          <Label htmlFor="deals-npwp">NPWP</Label>
+          <input id="deals-npwp"
             className={inputClass}
             value={form.npwp}
             onChange={(e) => ubah('npwp', e.target.value)}
@@ -594,8 +600,8 @@ function FormKlien({
           />
         </div>
         <div>
-          <Label>Catatan</Label>
-          <input
+          <Label htmlFor="deals-catatan">Catatan</Label>
+          <input id="deals-catatan"
             className={inputClass}
             value={form.catatan}
             onChange={(e) => ubah('catatan', e.target.value)}
@@ -615,9 +621,10 @@ function FormKlien({
         </p>
       )}
       <div className="mt-4 flex gap-2">
-        <TombolUtama onClick={simpan}>Simpan klien</TombolUtama>
+        <TombolUtama type="submit">Simpan klien</TombolUtama>
         <TombolSekunder onClick={onBatal}>Batal</TombolSekunder>
       </div>
+      </form>
     </Kartu>
   );
 }
@@ -839,8 +846,8 @@ export function TabKontrak({
 
       <div className="flex flex-wrap gap-4">
         <div className="min-w-[240px]">
-          <Label>Cari</Label>
-          <input
+          <Label htmlFor="deals-cari">Cari</Label>
+          <input id="deals-cari"
             className={inputClass}
             type="search"
             value={pencarianKontrak}
@@ -850,8 +857,8 @@ export function TabKontrak({
           />
         </div>
         <div>
-          <Label>Jenis klien</Label>
-          <select
+          <Label htmlFor="deals-jenis-klien">Jenis klien</Label>
+          <select id="deals-jenis-klien"
             className={inputClass}
             value={filterJenisKlien}
             onChange={(e) => onFilterJenisKlien(e.target.value)}
@@ -865,8 +872,8 @@ export function TabKontrak({
           </select>
         </div>
         <div>
-          <Label>Jenis PNBP</Label>
-          <select
+          <Label htmlFor="deals-jenis-pnbp">Jenis PNBP</Label>
+          <select id="deals-jenis-pnbp"
             className={inputClass}
             value={filterPnBP}
             onChange={(e) =>
@@ -879,8 +886,8 @@ export function TabKontrak({
           </select>
         </div>
         <div>
-          <Label>Status pembayaran</Label>
-          <select
+          <Label htmlFor="deals-status-pembayaran">Status pembayaran</Label>
+          <select id="deals-status-pembayaran"
             className={inputClass}
             value={filterStatusPembayaran}
             onChange={(e) =>
@@ -898,8 +905,8 @@ export function TabKontrak({
           </select>
         </div>
         <div>
-          <Label>Status kerja sama</Label>
-          <select
+          <Label htmlFor="deals-status-kerja-sama">Status kerja sama</Label>
+          <select id="deals-status-kerja-sama"
             className={inputClass}
             value={filterStatusKerjaSama}
             onChange={(e) =>
@@ -915,8 +922,8 @@ export function TabKontrak({
       </div>
       <div className="flex flex-wrap gap-4">
         <div>
-          <Label>Urutkan</Label>
-          <select
+          <Label htmlFor="deals-urutkan">Urutkan</Label>
+          <select id="deals-urutkan"
             className={inputClass}
             value={urutKunci}
             onChange={(e) => onUrutKunci(e.target.value as KunciUrutKontrak)}
@@ -1698,8 +1705,8 @@ function DetailKontrak({
         </p>
         <div className="mt-3 grid gap-4 md:grid-cols-2">
           <div>
-            <Label>Operator penutup</Label>
-            <input
+            <Label htmlFor="deals-operator-penutup">Operator penutup</Label>
+            <input id="deals-operator-penutup"
               className={inputClass}
               value={operatorPenutup}
               onChange={(e) => setOperatorPenutup(e.target.value)}
@@ -1707,8 +1714,8 @@ function DetailKontrak({
             />
           </div>
           <div>
-            <Label>Tanggal Penandatanganan</Label>
-            <input
+            <Label htmlFor="deals-tanggal-penandatanganan">Tanggal Penandatanganan</Label>
+            <input id="deals-tanggal-penandatanganan"
               className={inputClass}
               type="date"
               value={tanggalTandaTangan}
@@ -2295,11 +2302,17 @@ function FormKontrak({
 
   return (
     <Kartu>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          simpan();
+        }}
+      >
       <JudulBagian>Tambah kontrak</JudulBagian>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <div>
-          <Label>Nomor PKS *</Label>
-          <input
+          <Label htmlFor="deals-nomor-pks">Nomor PKS *</Label>
+          <input id="deals-nomor-pks"
             className={inputClass}
             value={nomorPks}
             onChange={(e) => setNomorPks(e.target.value)}
@@ -2307,8 +2320,8 @@ function FormKontrak({
           />
         </div>
         <div>
-          <Label>Klien *</Label>
-          <select
+          <Label htmlFor="deals-klien">Klien *</Label>
+          <select id="deals-klien"
             className={inputClass}
             value={klienId}
             onChange={(e) => setKlienId(e.target.value)}
@@ -2321,8 +2334,8 @@ function FormKontrak({
           </select>
         </div>
         <div>
-          <Label>Kategori layanan *</Label>
-          <select
+          <Label htmlFor="deals-kategori-layanan">Kategori layanan *</Label>
+          <select id="deals-kategori-layanan"
             className={inputClass}
             value={kategoriLayanan}
             onChange={(e) => setKategoriLayanan(e.target.value)}
@@ -2343,8 +2356,8 @@ function FormKontrak({
           </p>
         </div>
         <div>
-          <Label>Programa</Label>
-          <select
+          <Label htmlFor="deals-programa">Programa</Label>
+          <select id="deals-programa"
             className={inputClass}
             value={programa}
             onChange={(e) => setPrograma(e.target.value)}
@@ -2357,8 +2370,8 @@ function FormKontrak({
           </select>
         </div>
         <div>
-          <Label>Tanggal mulai *</Label>
-          <input
+          <Label htmlFor="deals-tanggal-mulai">Tanggal mulai *</Label>
+          <input id="deals-tanggal-mulai"
             className={inputClass}
             type="date"
             value={tanggalMulai}
@@ -2366,8 +2379,8 @@ function FormKontrak({
           />
         </div>
         <div>
-          <Label>Tanggal selesai *</Label>
-          <input
+          <Label htmlFor="deals-tanggal-selesai">Tanggal selesai *</Label>
+          <input id="deals-tanggal-selesai"
             className={inputClass}
             type="date"
             value={tanggalSelesai}
@@ -2375,8 +2388,8 @@ function FormKontrak({
           />
         </div>
         <div>
-          <Label>Tanggal Penandatanganan</Label>
-          <input
+          <Label htmlFor="deals-tanggal-penandatanganan-2">Tanggal Penandatanganan</Label>
+          <input id="deals-tanggal-penandatanganan-2"
             className={inputClass}
             type="date"
             value={tanggalTandaTangan}
@@ -2388,8 +2401,8 @@ function FormKontrak({
           </p>
         </div>
         <div>
-          <Label>Penanggung jawab *</Label>
-          <input
+          <Label htmlFor="deals-penanggung-jawab">Penanggung jawab *</Label>
+          <input id="deals-penanggung-jawab"
             className={inputClass}
             value={penanggungJawab}
             onChange={(e) => setPenanggungJawab(e.target.value)}
@@ -2400,8 +2413,8 @@ function FormKontrak({
           </p>
         </div>
         <div>
-          <Label>Operator penutup</Label>
-          <input
+          <Label htmlFor="deals-operator-penutup-2">Operator penutup</Label>
+          <input id="deals-operator-penutup-2"
             className={inputClass}
             value={operatorPenutup}
             onChange={(e) => setOperatorPenutup(e.target.value)}
@@ -2412,8 +2425,8 @@ function FormKontrak({
           </p>
         </div>
         <div>
-          <Label>Catatan</Label>
-          <input
+          <Label htmlFor="deals-catatan-2">Catatan</Label>
+          <input id="deals-catatan-2"
             className={inputClass}
             value={catatan}
             onChange={(e) => setCatatan(e.target.value)}
@@ -2434,8 +2447,8 @@ function FormKontrak({
                 className="grid gap-3 rounded-md border border-[#2573e2]/20 p-3 md:grid-cols-5"
               >
                 <div className="md:col-span-2">
-                  <Label>Kategori</Label>
-                  <select
+                  <Label htmlFor="deals-kategori">Kategori</Label>
+                  <select id="deals-kategori"
                     className={inputClass}
                     value={b.kategori}
                     onChange={(e) => ubahBaris(idx, 'kategori', e.target.value)}
@@ -2451,8 +2464,8 @@ function FormKontrak({
                   </p>
                 </div>
                 <div>
-                  <Label>Satuan</Label>
-                  <input
+                  <Label htmlFor="deals-satuan">Satuan</Label>
+                  <input id="deals-satuan"
                     className={inputClass}
                     value={b.satuan}
                     onChange={(e) => ubahBaris(idx, 'satuan', e.target.value)}
@@ -2460,8 +2473,8 @@ function FormKontrak({
                   />
                 </div>
                 <div>
-                  <Label>Tarif (Rp)</Label>
-                  <input
+                  <Label htmlFor="deals-tarif-rp">Tarif (Rp)</Label>
+                  <input id="deals-tarif-rp"
                     className={inputClass}
                     type="number"
                     min="0"
@@ -2470,8 +2483,8 @@ function FormKontrak({
                   />
                 </div>
                 <div>
-                  <Label>Jumlah</Label>
-                  <input
+                  <Label htmlFor="deals-jumlah">Jumlah</Label>
+                  <input id="deals-jumlah"
                     className={inputClass}
                     type="number"
                     min="0"
@@ -2516,9 +2529,10 @@ function FormKontrak({
         </p>
       )}
       <div className="mt-4 flex gap-2">
-        <TombolUtama onClick={simpan}>Simpan kontrak</TombolUtama>
+        <TombolUtama type="submit">Simpan kontrak</TombolUtama>
         <TombolSekunder onClick={onBatal}>Batal</TombolSekunder>
       </div>
+      </form>
     </Kartu>
   );
 }
@@ -2571,8 +2585,8 @@ function TabDokumen({
   return (
     <div className="space-y-4">
       <div>
-        <Label>Pilih kontrak</Label>
-        <select
+        <Label htmlFor="deals-pilih-kontrak">Pilih kontrak</Label>
+        <select id="deals-pilih-kontrak"
           className={`${inputClass} max-w-md`}
           value={kontrakDokumenId}
           onChange={(e) => onKontrakDokumenId(e.target.value)}

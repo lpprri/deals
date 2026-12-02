@@ -213,11 +213,17 @@ function FormAdvertisement({
 
   return (
     <Kartu>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          simpan();
+        }}
+      >
       <JudulBagian>Tambah iklan</JudulBagian>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <div>
-          <Label>Nama iklan *</Label>
-          <input
+          <Label htmlFor="marketing-nama-iklan">Nama iklan *</Label>
+          <input id="marketing-nama-iklan"
             className={inputClass}
             value={form.nama}
             onChange={(e) => ubahTeks('nama', e.target.value)}
@@ -225,8 +231,8 @@ function FormAdvertisement({
           />
         </div>
         <div>
-          <Label>Media / kanal *</Label>
-          <input
+          <Label htmlFor="marketing-media-kanal">Media / kanal *</Label>
+          <input id="marketing-media-kanal"
             className={inputClass}
             value={form.media}
             onChange={(e) => ubahTeks('media', e.target.value)}
@@ -234,8 +240,8 @@ function FormAdvertisement({
           />
         </div>
         <div>
-          <Label>Periode mulai *</Label>
-          <input
+          <Label htmlFor="marketing-periode-mulai">Periode mulai *</Label>
+          <input id="marketing-periode-mulai"
             className={inputClass}
             type="date"
             value={form.periodeMulai}
@@ -243,8 +249,8 @@ function FormAdvertisement({
           />
         </div>
         <div>
-          <Label>Periode selesai *</Label>
-          <input
+          <Label htmlFor="marketing-periode-selesai">Periode selesai *</Label>
+          <input id="marketing-periode-selesai"
             className={inputClass}
             type="date"
             value={form.periodeSelesai}
@@ -252,8 +258,8 @@ function FormAdvertisement({
           />
         </div>
         <div>
-          <Label>Biaya (Rp) *</Label>
-          <input
+          <Label htmlFor="marketing-biaya-rp">Biaya (Rp) *</Label>
+          <input id="marketing-biaya-rp"
             className={inputClass}
             type="number"
             min="0"
@@ -263,8 +269,8 @@ function FormAdvertisement({
           />
         </div>
         <div>
-          <Label>Hasil (opsional)</Label>
-          <input
+          <Label htmlFor="marketing-hasil-opsional">Hasil (opsional)</Label>
+          <input id="marketing-hasil-opsional"
             className={inputClass}
             value={form.hasil ?? ''}
             onChange={(e) => ubahTeks('hasil', e.target.value)}
@@ -279,9 +285,10 @@ function FormAdvertisement({
         </p>
       )}
       <div className="mt-4 flex gap-2">
-        <TombolUtama onClick={simpan}>Simpan iklan</TombolUtama>
+        <TombolUtama type="submit">Simpan iklan</TombolUtama>
         <TombolSekunder onClick={onBatal}>Batal</TombolSekunder>
       </div>
+      </form>
     </Kartu>
   );
 }

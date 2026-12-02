@@ -165,8 +165,8 @@ function HelpDesk({
         <>
           <div className="flex flex-wrap gap-4">
             <div>
-              <Label>Saring berdasarkan kategori</Label>
-              <select
+              <Label htmlFor="service-saring-berdasarkan-kategori">Saring berdasarkan kategori</Label>
+              <select id="service-saring-berdasarkan-kategori"
                 className={`${inputClass} max-w-xs`}
                 value={filterKategori}
                 onChange={(e) => setFilterKategori(e.target.value)}
@@ -180,8 +180,8 @@ function HelpDesk({
               </select>
             </div>
             <div>
-              <Label>Saring berdasarkan status</Label>
-              <select
+              <Label htmlFor="service-saring-berdasarkan-status">Saring berdasarkan status</Label>
+              <select id="service-saring-berdasarkan-status"
                 className={`${inputClass} max-w-xs`}
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
@@ -293,6 +293,12 @@ function FormTiket({
 
   return (
     <Kartu>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          simpan();
+        }}
+      >
       <JudulBagian>Buat Tiket Konsultasi</JudulBagian>
       <p className="mt-1 text-sm text-[#0d2569]/70">
         Ditujukan ke: {labelTujuanTiket(TUJUAN_TIKET)} · Dibuat oleh: {user.nama} · Date:{' '}
@@ -300,8 +306,8 @@ function FormTiket({
       </p>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <div>
-          <Label>Kategori / jenis konsultasi *</Label>
-          <select
+          <Label htmlFor="service-kategori-jenis-konsultasi">Kategori / jenis konsultasi *</Label>
+          <select id="service-kategori-jenis-konsultasi"
             className={inputClass}
             value={form.kategori}
             onChange={(e) => setForm((f) => ({ ...f, kategori: e.target.value }))}
@@ -314,8 +320,8 @@ function FormTiket({
           </select>
         </div>
         <div>
-          <Label>Judul *</Label>
-          <input
+          <Label htmlFor="service-judul">Judul *</Label>
+          <input id="service-judul"
             className={inputClass}
             value={form.judul}
             onChange={(e) => setForm((f) => ({ ...f, judul: e.target.value }))}
@@ -323,8 +329,8 @@ function FormTiket({
           />
         </div>
         <div className="md:col-span-2">
-          <Label>Isi konsultasi *</Label>
-          <textarea
+          <Label htmlFor="service-isi-konsultasi">Isi konsultasi *</Label>
+          <textarea id="service-isi-konsultasi"
             className={`${inputClass} min-h-24`}
             value={form.isi}
             onChange={(e) => setForm((f) => ({ ...f, isi: e.target.value }))}
@@ -339,9 +345,10 @@ function FormTiket({
         </p>
       )}
       <div className="mt-4 flex gap-2">
-        <TombolUtama onClick={simpan}>Kirim Tiket</TombolUtama>
+        <TombolUtama type="submit">Kirim Tiket</TombolUtama>
         <TombolSekunder onClick={onBatal}>Batal</TombolSekunder>
       </div>
+      </form>
     </Kartu>
   );
 }
@@ -427,8 +434,8 @@ function DetailTiket({
 
         {tiket.status !== 'Ditutup' && (
           <div className="mt-4">
-            <Label>Tambah balasan / tindak lanjut (sebagai {user.nama})</Label>
-            <textarea
+            <Label htmlFor="service-tambah-balasan-tindak-lanjut-sebagai-usernama">Tambah balasan / tindak lanjut (sebagai {user.nama})</Label>
+            <textarea id="service-tambah-balasan-tindak-lanjut-sebagai-usernama"
               className={`${inputClass} min-h-20`}
               value={isiBalasan}
               onChange={(e) => setIsiBalasan(e.target.value)}
@@ -679,6 +686,12 @@ function FormSurvei({
 
   return (
     <Kartu>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          simpan();
+        }}
+      >
       <JudulBagian>Isi Survei Kepuasan</JudulBagian>
       <p className="mt-1 text-sm text-[#0d2569]/70">
         Dicatat oleh: {user.nama} · Date: {formatTanggal(hariIniIso())} ·
@@ -686,8 +699,8 @@ function FormSurvei({
       </p>
       <div className="mt-4 space-y-4">
         <div>
-          <Label>Kontrak terkait *</Label>
-          <select
+          <Label htmlFor="service-kontrak-terkait">Kontrak terkait *</Label>
+          <select id="service-kontrak-terkait"
             className={inputClass}
             value={form.kontrakId}
             onChange={(e) => setForm((f) => ({ ...f, kontrakId: e.target.value }))}
@@ -726,8 +739,8 @@ function FormSurvei({
         ))}
 
         <div>
-          <Label>Komentar (opsional)</Label>
-          <textarea
+          <Label htmlFor="service-komentar-opsional">Komentar (opsional)</Label>
+          <textarea id="service-komentar-opsional"
             className={`${inputClass} min-h-20`}
             value={form.komentar ?? ''}
             onChange={(e) => setForm((f) => ({ ...f, komentar: e.target.value }))}
@@ -742,9 +755,10 @@ function FormSurvei({
         </p>
       )}
       <div className="mt-4 flex gap-2">
-        <TombolUtama onClick={simpan}>Simpan Survei</TombolUtama>
+        <TombolUtama type="submit">Simpan Survei</TombolUtama>
         <TombolSekunder onClick={onBatal}>Batal</TombolSekunder>
       </div>
+      </form>
     </Kartu>
   );
 }
@@ -822,8 +836,8 @@ function KnowledgeBase({
       )}
 
       <div className="max-w-md">
-        <Label>Cari dokumen</Label>
-        <input
+        <Label htmlFor="service-cari-dokumen">Cari dokumen</Label>
+        <input id="service-cari-dokumen"
           className={inputClass}
           value={pencarian}
           onChange={(e) => setPencarian(e.target.value)}
@@ -990,6 +1004,12 @@ function FormArtikelKB({
 
   return (
     <Kartu>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          simpan();
+        }}
+      >
       <JudulBagian>Tambah Dokumen Regulasi / SOP</JudulBagian>
       <p className="mt-1 text-sm text-[#0d2569]/70">
         Ditambahkan oleh: {user.nama} · Berlaku untuk semua satuan kerja (nasional).
@@ -997,8 +1017,8 @@ function FormArtikelKB({
       </p>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <div className="md:col-span-2">
-          <Label>Judul dokumen *</Label>
-          <input
+          <Label htmlFor="service-judul-dokumen">Judul dokumen *</Label>
+          <input id="service-judul-dokumen"
             className={inputClass}
             value={form.judul}
             onChange={(e) => setForm((f) => ({ ...f, judul: e.target.value }))}
@@ -1006,8 +1026,8 @@ function FormArtikelKB({
           />
         </div>
         <div>
-          <Label>Nomor dokumen (opsional)</Label>
-          <input
+          <Label htmlFor="service-nomor-dokumen-opsional">Nomor dokumen (opsional)</Label>
+          <input id="service-nomor-dokumen-opsional"
             className={inputClass}
             value={form.nomor ?? ''}
             onChange={(e) => setForm((f) => ({ ...f, nomor: e.target.value }))}
@@ -1015,8 +1035,8 @@ function FormArtikelKB({
           />
         </div>
         <div>
-          <Label>Kategori</Label>
-          <select
+          <Label htmlFor="service-kategori">Kategori</Label>
+          <select id="service-kategori"
             className={inputClass}
             value={form.kategori ?? MASTER_KATEGORI_KB[0]}
             onChange={(e) => setForm((f) => ({ ...f, kategori: e.target.value }))}
@@ -1029,8 +1049,8 @@ function FormArtikelKB({
           </select>
         </div>
         <div>
-          <Label>Tanggal berlaku (opsional)</Label>
-          <input
+          <Label htmlFor="service-tanggal-berlaku-opsional">Tanggal berlaku (opsional)</Label>
+          <input id="service-tanggal-berlaku-opsional"
             className={inputClass}
             type="date"
             value={form.tanggalBerlaku ?? ''}
@@ -1040,8 +1060,8 @@ function FormArtikelKB({
           />
         </div>
         <div className="md:col-span-2">
-          <Label>Ringkasan *</Label>
-          <textarea
+          <Label htmlFor="service-ringkasan">Ringkasan *</Label>
+          <textarea id="service-ringkasan"
             className={`${inputClass} min-h-20`}
             value={form.ringkasan}
             onChange={(e) => setForm((f) => ({ ...f, ringkasan: e.target.value }))}
@@ -1049,8 +1069,8 @@ function FormArtikelKB({
           />
         </div>
         <div className="md:col-span-2">
-          <Label>Isi / poin penting (opsional)</Label>
-          <textarea
+          <Label htmlFor="service-isi-poin-penting-opsional">Isi / poin penting (opsional)</Label>
+          <textarea id="service-isi-poin-penting-opsional"
             className={`${inputClass} min-h-24`}
             value={form.isi ?? ''}
             onChange={(e) => setForm((f) => ({ ...f, isi: e.target.value }))}
@@ -1058,8 +1078,8 @@ function FormArtikelKB({
           />
         </div>
         <div className="md:col-span-2">
-          <Label>Tautan dokumen (opsional)</Label>
-          <input
+          <Label htmlFor="service-tautan-dokumen-opsional">Tautan dokumen (opsional)</Label>
+          <input id="service-tautan-dokumen-opsional"
             className={inputClass}
             value={form.tautan ?? ''}
             onChange={(e) => setForm((f) => ({ ...f, tautan: e.target.value }))}
@@ -1074,9 +1094,10 @@ function FormArtikelKB({
         </p>
       )}
       <div className="mt-4 flex gap-2">
-        <TombolUtama onClick={simpan}>Simpan Dokumen</TombolUtama>
+        <TombolUtama type="submit">Simpan Dokumen</TombolUtama>
         <TombolSekunder onClick={onBatal}>Batal</TombolSekunder>
       </div>
+      </form>
     </Kartu>
   );
 }
@@ -1144,8 +1165,8 @@ function Faq({
       )}
 
       <div className="max-w-md">
-        <Label>Cari pertanyaan</Label>
-        <input
+        <Label htmlFor="service-cari-pertanyaan">Cari pertanyaan</Label>
+        <input id="service-cari-pertanyaan"
           className={inputClass}
           value={pencarian}
           onChange={(e) => setPencarian(e.target.value)}
@@ -1161,6 +1182,7 @@ function Faq({
             <Kartu key={f.id}>
               <button
                 type="button"
+                aria-expanded={terbukaId === f.id}
                 onClick={() =>
                   setTerbukaId((t) => (t === f.id ? null : f.id))
                 }

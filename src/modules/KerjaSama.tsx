@@ -545,8 +545,8 @@ function DaftarApprovement({ data, cari }: Pick<ModulProps, 'data' | 'cari'>) {
     <div className="space-y-4">
       <div className="flex flex-wrap gap-4">
         <div className="min-w-[240px]">
-          <Label>Cari</Label>
-          <input
+          <Label htmlFor="kerjasama-cari">Cari</Label>
+          <input id="kerjasama-cari"
             className={inputClass}
             type="search"
             value={pencarian}
