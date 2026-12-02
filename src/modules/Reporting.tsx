@@ -36,7 +36,7 @@
 // - MoU per officer memakai pic; PIC yang bukan operator (mis. Selvia Lena)
 //   TIDAK dipaksa ke baris officer — diringkas di catatan "Other PICs".
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ModulProps } from '../lib/store';
 import type { Commitment, JenisPnBP, Mou } from '../lib/types';
 import {
@@ -94,13 +94,13 @@ import {
   Td,
   Th,
   TombolUtama,
-  TabBar,
   Peringatan,
   Label,
   inputClass,
 } from '../components/ui';
 
-type BagianLaporan =
+/** Bagian Laporan — daftar seksi dipakai juga sub-navigasi kiri di App.tsx (pindah dari tab atas 02/12/2026). */
+export type BagianLaporan =
   | 'dashboard'
   | 'work-unit'
   | 'officer'
@@ -113,7 +113,7 @@ type SubKontrak = 'bulanan' | 'kantor-pusat';
 type JenisLaporan = 'bulanan' | 'piutang' | 'kantor-pusat';
 type StatusLaporan = 'Draft' | 'Diverifikasi' | 'Terkunci';
 
-const TABS: { id: BagianLaporan; label: string }[] = [
+export const TABS: { id: BagianLaporan; label: string }[] = [
   { id: 'dashboard', label: 'Dashboard' },
   { id: 'work-unit', label: 'Kinerja Satuan Kerja' },
   { id: 'officer', label: 'Kinerja Operator' },
@@ -251,9 +251,13 @@ function unduhCsv(namaFile: string, baris: string[][]) {
   URL.revokeObjectURL(url);
 }
 
-export default function Reporting(props: ModulProps) {
-  const { data, user } = props;
-  const [bagian, setBagian] = useState<BagianLaporan>('dashboard');
+interface ReportingProps extends ModulProps {
+  /** Bagian yang dipilih dari sub-navigasi kiri (App.tsx). */
+  bagian: BagianLaporan;
+}
+
+export default function Reporting(props: ReportingProps) {
+  const { data, user, bagian } = props;
   const [subKontrak, setSubKontrak] = useState<SubKontrak>('bulanan');
   const [periode, setPeriode] = useState('2026-02');
   const [status, setStatus] = useState<StatusLaporan>('Draft');
@@ -274,10 +278,14 @@ export default function Reporting(props: ModulProps) {
     setKunciInfo(null);
   };
 
-  const pilihBagian = (b: BagianLaporan) => {
-    setBagian(b);
-    resetSnapshot();
-  };
+  /** Pindah bagian dari sub-navigasi kiri mereset status verifikasi (dulu dilakukan pilihBagian saat pindah tab atas). */
+  const bagianSebelumnya = useRef<BagianLaporan>(bagian);
+  useEffect(() => {
+    if (bagianSebelumnya.current !== bagian) {
+      bagianSebelumnya.current = bagian;
+      resetSnapshot();
+    }
+  }, [bagian]);
 
   const pilihSubKontrak = (s: SubKontrak) => {
     setSubKontrak(s);
@@ -793,8 +801,6 @@ export default function Reporting(props: ModulProps) {
 
   return (
     <div className="space-y-4">
-      <TabBar tabs={TABS} aktif={bagian} onPilih={(id) => pilihBagian(id as BagianLaporan)} />
-
       <Kartu>
         <div className="flex flex-wrap items-end gap-4">
           <div>

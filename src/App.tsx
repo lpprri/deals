@@ -217,7 +217,8 @@ import Deals from './modules/Deals';
 import Sewa from './modules/Sewa';
 import Pengajuan from './modules/Pengajuan';
 import Revenue from './modules/Revenue';
-import Reporting from './modules/Reporting';
+import Reporting, { TABS as SEKSI_LAPORAN } from './modules/Reporting';
+import type { BagianLaporan } from './modules/Reporting';
 import Sales from './modules/Sales';
 import Marketing from './modules/Marketing';
 import Todo from './modules/Todo';
@@ -281,8 +282,7 @@ interface NavItem {
    * sebagai item di panel tambahan di samping sidebar (klik induknya).
    * Nama induk TIDAK dicantumkan lagi di dalam panelnya sendiri
    * (perbaikan 15/11/2026 19:16 WIB): panel hanya berisi sub-item.
-   * Saat ini: hanya 'dashboard' di panel 'reports' (PR #42,
-   * 15/11/2026 — Dashboard masuk ke dalam Reports); 'umpanBalik'
+   * Saat ini: panel 'reports' berisi 7 seksi Laporan (pindah dari tab atas 02/12/2026 — item panel dirender dari TABS Reporting.tsx, bukan dari sub-item modul); 'dashboard' (modul Analytics) tetap berinduk 'reporting' supaya panel otomatis terbuka saat Laporan dibuka, tetapi tidak lagi tercantum sebagai item panel; 'umpanBalik'
    * PINDAH ke navigasi top-level 'Feedback' di cluster 4 (PR #47,
    * 16/11/2026 — diminta pengguna "pindahkan Feedback Survey ini
    * menjadi Navigasi baru dengan nama Feedback").
@@ -431,14 +431,14 @@ const MODULES: NavItem[] = [
     label: 'Dashboard',
     icon: LayoutDashboard,
     phase: 'A',
-    // Sub-item panel REPORTS (15/11/2026, PR #42, diminta pengguna
-    // "masukkan dashboard ke dalam Reports"): Dashboard tidak tampil
-    // di sidebar utama; panel REPORTS kini hanya berisi Dashboard
-    // (Feedback Survey pindah ke navigasi top-level 'Feedback' di
-    // cluster 4, PR #47, 16/11/2026). Modul + data tetap utuh;
-    // tampilan awal saat login adalah Home (kosong, PR #59,
-    // 16/11/2026) — BUKAN Dashboard; Dashboard hanya sub-item
-    // panel Laporan.
+    // Dulu sub-item panel REPORTS (15/11/2026, PR #42, diminta pengguna
+    // "masukkan dashboard ke dalam Reports"); sejak 02/12/2026 panel
+    // REPORTS berisi 7 seksi Laporan (pindah dari tab atas) dan modul
+    // Analytics ini tidak lagi tercantum sebagai item panel — modul +
+    // data tetap utuh. `induk: 'reporting'` dipertahankan supaya panel
+    // otomatis terbuka saat Laporan dibuka. Dashboard tidak tampil di
+    // sidebar utama; tampilan awal saat login adalah Home (kosong, PR #59,
+    // 16/11/2026) — BUKAN Dashboard.
     induk: 'reporting',
     description:
       'Period summary, Revenue Analytics, head office report deadlines (fill in by the 10th, submit by the 11th). Employee Rank & Satker Rank (Leaderboard of the Year / of the Month) per contract signing date period.',
@@ -640,6 +640,8 @@ export default function App() {
   const [user, setUser] = useState<DummyUser | null>(null);
   const [data, setData] = useState<AppData>(DATA_NYATA);
   const [active, setActive] = useState<ModuleId>('home');
+  /** Bagian Laporan yang dipilih dari sub-navigasi kiri (pindah dari tab atas panel Laporan, 02/12/2026): default Dashboard. */
+  const [seksiLaporan, setSeksiLaporan] = useState<BagianLaporan>('dashboard');
   /**
    * Klien yang dipilih dari Detail Kontrak — saat nama klien diklik,
    * menu Clients dibuka dengan klien ini terpilih (draft 16/11/2026).
@@ -3823,6 +3825,14 @@ export default function App() {
     setPanelTerbuka(panelUntukTampilan(id));
   };
 
+  /** Klik seksi di panel LAPORAN (pindah dari tab atas 02/12/2026): pilih
+      seksi itu di panel Laporan; panel tetap terbuka. */
+  const tanganiKlikSeksiLaporan = (id: BagianLaporan) => {
+    setSidebarSelulerTerbuka(false);
+    setSeksiLaporan(id);
+    setActive('reporting');
+  };
+
   /** Jumlah pesan chat belum dibaca (PR #45): penerima = saya dan
       belum dibaca. Dipakai lencana di tombol nav Chat (terbuka
       maupun terlipat). */
@@ -4066,24 +4076,42 @@ export default function App() {
             </button>
           </div>
           <div className="scrollbar-tersembunyi min-h-0 flex-1 space-y-1 overflow-y-auto px-2 pb-4">
-            {panelItem.map((item) => {
-              const PanelIcon = item.icon;
-              const itemAktif = item.id === active;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => tanganiKlikPanel(item.id)}
-                  className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm ${
-                    itemAktif
-                      ? 'bg-[#2573e2]/10 font-semibold text-[#2573e2]'
-                      : 'text-[#0d2569]/70 hover:bg-[#2573e2]/5 hover:text-[#0d2569]'
-                  }`}
-                >
-                  <PanelIcon size={15} className="shrink-0" />
-                  {item.label}
-                </button>
-              );
-            })}
+            {panelInduk.id === 'reporting'
+              ? SEKSI_LAPORAN.map((seksi) => {
+                  const seksiAktif =
+                    seksi.id === seksiLaporan && active === 'reporting';
+                  return (
+                    <button
+                      key={seksi.id}
+                      onClick={() => tanganiKlikSeksiLaporan(seksi.id)}
+                      className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm ${
+                        seksiAktif
+                          ? 'bg-[#2573e2]/10 font-semibold text-[#2573e2]'
+                          : 'text-[#0d2569]/70 hover:bg-[#2573e2]/5 hover:text-[#0d2569]'
+                      }`}
+                    >
+                      {seksi.label}
+                    </button>
+                  );
+                })
+              : panelItem.map((item) => {
+                  const PanelIcon = item.icon;
+                  const itemAktif = item.id === active;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => tanganiKlikPanel(item.id)}
+                      className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm ${
+                        itemAktif
+                          ? 'bg-[#2573e2]/10 font-semibold text-[#2573e2]'
+                          : 'text-[#0d2569]/70 hover:bg-[#2573e2]/5 hover:text-[#0d2569]'
+                      }`}
+                    >
+                      <PanelIcon size={15} className="shrink-0" />
+                      {item.label}
+                    </button>
+                  );
+                })}
           </div>
         </div>
       )}
@@ -4163,7 +4191,7 @@ export default function App() {
             {active === 'sewa' && <Sewa {...propsModul} />}
             {active === 'pengajuan' && <Pengajuan {...propsModul} />}
             {active === 'revenue' && <Revenue {...propsModul} />}
-            {active === 'reporting' && <Reporting {...propsModul} />}
+            {active === 'reporting' && <Reporting {...propsModul} bagian={seksiLaporan} />}
             {active === 'sales' && <Sales {...propsModul} />}
             {active === 'marketing' && <Marketing {...propsModul} />}
             {active === 'klien' && <MenuKlien {...propsModul} />}
