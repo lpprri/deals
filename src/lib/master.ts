@@ -24,6 +24,18 @@ export const OPERATOR_PALEMBANG: string[] = [
 ];
 
 /**
+ * Target PNBP tahunan satker (Rp) — acuan Capaian Target di Reports
+ * (Work Unit Performance & Officer Performance, PR Reports 2026-11-23).
+ * Juknis PNBP Perdirut 13/2025: tiap satker menetapkan target tahunannya
+ * lewat SIMPONI V2 — tetapi aplikasi TIDAK menyimpan angka target apa
+ * pun, jadi konstanta ini 0 = BELUM DIATUR. Selama 0, Capaian Target
+ * tampil "—" dengan catatan "Target not set yet" — angka target TIDAK
+ * boleh dikarang. Bila target sudah ditetapkan, ubah nilai ini (atau
+ * pindahkan ke Master Data agar Admin dapat mengubahnya dari aplikasi).
+ */
+export const TARGET_PNBP_TAHUNAN = 0;
+
+/**
  * Fase pengembangan yang sudah terbangun dan tayang — satu-satunya tempat
  * label status fase ditulis. Dipakai label di UI (mis. halaman login) agar
  * tidak kedaluwarsa saat fase berikutnya selesai: cukup ubah konstanta ini.
