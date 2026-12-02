@@ -11,6 +11,12 @@
 // Commitment TIDAK dipecah per officer (tidak ada field operator) —
 // catatan jujur tampil; komputasi ketiga laporan lama (Monthly PNBP /
 // Receivables & Deposits / Head Office) dan aksi sahkanLaporan tetap ada.
+// Pindah 7 seksi ke sub-navigasi kiri (instruksi pengguna 02/12/2026
+// 14:07 WIB): item panel LAPORAN dirender dari TABS Reporting.tsx;
+// Reporting tidak lagi merender TabBar atas; bagian dikendalikan App.tsx
+// (prop `bagian`, default Dashboard); pemilih periode tetap ada di area
+// konten. Modul Analytics Dashboard tidak lagi tercantum sebagai item
+// panel (modul + data tetap utuh).
 // Skrip ini membaca berkas sebagai teks. Keluar bukan-nol bila ada
 // asersi gagal.
 import { readFileSync } from 'node:fs';
@@ -21,6 +27,7 @@ import { totalDendaKontrak } from '../src/lib/realisasi';
 import { OPERATOR_PALEMBANG } from '../src/lib/master';
 
 const reporting = readFileSync(join(process.cwd(), 'src/modules/Reporting.tsx'), 'utf8');
+const app = readFileSync(join(process.cwd(), 'src/App.tsx'), 'utf8');
 const master = readFileSync(join(process.cwd(), 'src/lib/master.ts'), 'utf8');
 const derive = readFileSync(join(process.cwd(), 'src/lib/derive.ts'), 'utf8');
 
@@ -49,6 +56,52 @@ TABS.forEach(([id, label]) => {
 cek(
   'tepat 7 bagian di TABS',
   (reporting.match(/\{ id: '(dashboard|work-unit|officer|contract|mou|commitment|receivables)', label: /g) ?? []).length === 7,
+);
+
+// --- 7 seksi di sub-navigasi kiri (pindah dari tab atas 02/12/2026). ---
+cek(
+  'Reporting.tsx TIDAK lagi merender TabBar atas',
+  !reporting.includes('<TabBar'),
+);
+cek(
+  'Reporting menerima bagian sebagai prop (dikendalikan App.tsx)',
+  reporting.includes('bagian: BagianLaporan;'),
+);
+cek(
+  'pindah bagian mereset status verifikasi (dulu pilihBagian)',
+  reporting.includes('bagianSebelumnya.current !== bagian') &&
+    reporting.includes('resetSnapshot()'),
+);
+cek(
+  'App.tsx memakai daftar seksi dari Reporting.tsx (TABS)',
+  app.includes("import Reporting, { TABS as SEKSI_LAPORAN } from './modules/Reporting'"),
+);
+cek(
+  'App.tsx punya state seksiLaporan (default Dashboard)',
+  app.includes("const [seksiLaporan, setSeksiLaporan] = useState<BagianLaporan>('dashboard')"),
+);
+cek(
+  'App.tsx meneruskan seksi ke Reporting',
+  app.includes('<Reporting {...propsModul} bagian={seksiLaporan}'),
+);
+cek(
+  'panel LAPORAN merender ketujuh seksi (bukan sub-item modul)',
+  app.includes("panelInduk.id === 'reporting'") &&
+    app.includes('SEKSI_LAPORAN.map((seksi)'),
+);
+cek(
+  'klik seksi memilih seksi itu di panel Laporan',
+  app.includes('const tanganiKlikSeksiLaporan') &&
+    app.includes('setSeksiLaporan(id)') &&
+    app.includes("setActive('reporting')"),
+);
+cek(
+  'seksi aktif diberi penanda aktif di panel',
+  app.includes('seksi.id === seksiLaporan'),
+);
+cek(
+  'pemilih Report Period tetap ada di area konten Reporting',
+  reporting.includes('Report Period') && reporting.includes('PERIODE_2026.map'),
 );
 
 // --- Target tahunan: konstanta 0 = belum ditetapkan; tidak ada angka karangan. ---

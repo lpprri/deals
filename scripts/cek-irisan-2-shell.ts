@@ -170,10 +170,13 @@ cek(
 );
 
 // ---------- #10: komentar layar awal (bukan state awal) ----------
+// Ekor asersi diperbarui 02/12/2026 (pindah seksi Laporan ke sub-nav):
+// "Dashboard hanya sub-item" tidak lagi akurat — modul Analytics tidak
+// lagi tercantum sebagai item panel; yang dijaga tetap awal login Home.
 cek(
   'App.tsx: komentar Dashboard diperbarui — awal login adalah Home (PR #59), BUKAN Dashboard',
   app.includes('tampilan awal saat login adalah Home (kosong, PR #59,') &&
-    app.includes('16/11/2026) — BUKAN Dashboard; Dashboard hanya sub-item') &&
+    app.includes('16/11/2026) — BUKAN Dashboard.') &&
     !app.includes('tampilan awal saat login tetap Dashboard.'),
 );
 cek(
