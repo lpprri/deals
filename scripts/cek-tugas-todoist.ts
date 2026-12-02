@@ -825,6 +825,50 @@ cek(
   types.includes('label?: string[]'),
 );
 
+// --- 16. Tambah tugas di bawah daftar (2026-12-02): daftar kosong tetap
+//     punya tombol, Hari Ini mengisi tenggat hari ini, kolom Terlambat di
+//     Mendatang juga punya tombol; semua tombol hanya untuk peran yang
+//     boleh mengelola tugas. ---
+const daftarTugas = todo.slice(
+  todo.indexOf('function DaftarTugas'),
+  todo.indexOf('function Mendatang'),
+);
+const mendatang = todo.slice(
+  todo.indexOf('function Mendatang'),
+  todo.indexOf('function FilterLabel'),
+);
+cek(
+  'Daftar kosong (Kotak Masuk/Hari Ini) memuat tombol "+ Tambah tugas" di bawah pesan kosong',
+  daftarTugas.includes('<PesanKosongTodo teks={props.kosong} />') &&
+    daftarTugas.includes('onClick={() => props.onTambah()}') &&
+    daftarTugas.includes('+ Tambah tugas'),
+);
+cek(
+  'Tombol tambah di DaftarTugas hanya bila bolehTambah (tanpa tombol mati untuk klien)',
+  daftarTugas.includes('bolehTambah: boolean;') &&
+    (daftarTugas.match(/props\.bolehTambah && \(/g) ?? []).length >= 3,
+);
+cek(
+  'DaftarTugas + Mendatang menerima bolehTambah={bolehKelolaTask} dari induk',
+  todo.includes('bolehTambah={bolehKelolaTask}'),
+);
+cek(
+  'Tambah dari Hari Ini mengisi tenggat hari ini (ala Todoist)',
+  todo.includes(
+    "onTambah={(proyek) => setQuickAdd({ proyek, tenggat: hariIni })}",
+  ),
+);
+cek(
+  'Kolom Terlambat di Mendatang punya tombol "+ Tambah tugas" (tenggat hari ini)',
+  mendatang.includes('k.tanggal === null ? hariIni : k.tanggal') &&
+    mendatang.includes('+ Tambah tugas'),
+);
+cek(
+  'Tombol tambah di Mendatang hanya bila bolehTambah',
+  mendatang.includes('bolehTambah: boolean;') &&
+    mendatang.includes('props.bolehTambah && ('),
+);
+
 console.log(`\n${lolos} lolos, ${gagal} gagal.`);
 if (gagal > 0) {
   console.log('Ada asersi gagal.');
