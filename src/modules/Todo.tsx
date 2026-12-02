@@ -371,10 +371,12 @@ export default function Todo(props: ModulProps) {
     };
   }, [bolehKelolaTask]);
 
-  /** Pencarian memakai kata kunci global dari top bar (kotak pencarian
-   * menetap di panel sudah dihapus 2026-11-24 — pencarian kini lewat
-   * pop-up Cari). */
-  const kataKunci = cari.trim().toLowerCase();
+  /** Pencarian lokal panel (kotak di atas daftar, temuan #7 audit
+   * 25/11/2026) digabung kata kunci global dari top bar (saat ini
+   * selalu '' — top bar dihapus 15/11/2026). Pop-up Cari (Ctrl+K)
+   * tetap ada untuk lompat cepat. */
+  const [pencarian, setPencarian] = useState('');
+  const kataKunci = `${cari} ${pencarian}`.trim().toLowerCase();
 
   const hariIni = hariIniIso();
 
@@ -548,6 +550,14 @@ export default function Todo(props: ModulProps) {
               </p>
             )}
           </div>
+          <input
+            type="search"
+            value={pencarian}
+            onChange={(e) => setPencarian(e.target.value)}
+            placeholder="Cari tugas…"
+            aria-label="Cari tugas"
+            className="w-56 shrink-0 rounded-md border border-slate-300 px-3 py-2 text-sm text-[#202020] outline-none focus:border-[#2573e2]"
+          />
           {tampilan !== 'laporan' && tampilan !== 'filter-label' && (
             <div className="relative shrink-0">
               <TombolNetral onClick={() => setTampilanPop((v) => !v)}>

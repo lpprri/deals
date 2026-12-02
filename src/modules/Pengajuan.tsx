@@ -69,7 +69,7 @@ function tahapBerikutnya(tahap: TahapPengajuan): TahapPengajuan[] {
 }
 
 export default function Pengajuan(props: ModulProps) {
-  const { data, user, actions, cari } = props;
+  const { data, user, actions, cari, memuat } = props;
   const [filterTahap, setFilterTahap] = useState<string>('Semua');
   const [pengajuanIdTerpilih, setPengajuanIdTerpilih] = useState<string | null>(null);
   const [tampilForm, setTampilForm] = useState(false);
@@ -134,7 +134,7 @@ export default function Pengajuan(props: ModulProps) {
       />
 
       {tabAktif === 'portal' ? (
-        <AntreanPortalKlien data={data} user={user} actions={actions} cari={cari} />
+        <AntreanPortalKlien data={data} user={user} actions={actions} cari={cari} memuat={memuat} />
       ) : (
         <>
           <div>

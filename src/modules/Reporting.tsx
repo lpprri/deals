@@ -507,7 +507,7 @@ export default function Reporting(props: ModulProps) {
         )}
         {status === 'Terkunci' && (
           <div className="mt-3">
-            <Peringatan teks="Locked snapshot for submission (fill by the 10th, file submission by the 11th). Corrections after locking create a new version; this version remains saved." />
+            <Peringatan teks="Laporan terkunci (isi paling lambat tanggal 10, serahkan paling lambat tanggal 11). Penguncian hanya berlaku pada sesi ini — tidak ada salinan yang disimpan; setelah muat ulang, laporan kembali ke Draft." />
           </div>
         )}
       </Kartu>
