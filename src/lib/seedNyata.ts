@@ -2316,7 +2316,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-001",
     "kontrakId": "0603/PKS/RRI.PLB/01/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1H0HWwxR8K5DOgwFiCW9Pxsu4Pp2ix7sj/view?usp=drivesdk"
   },
   {
     "id": "DOK-1-M",
@@ -2345,7 +2346,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-002",
     "kontrakId": "001/PKS/DIR.LPU/01/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1rq4KbzcnPW9oUqJMN-D8vK06nJM2sh6I/view?usp=drivesdk"
   },
   {
     "id": "DOK-2-M",
@@ -2375,7 +2377,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-003",
     "kontrakId": "1051/PKS/RRI.PLB/02/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1Kd9_dkCijuSS7q-InOPxZfmRX6A1lHXp/view?usp=drivesdk"
   },
   {
     "id": "DOK-3-M",
@@ -2411,7 +2414,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-004",
     "kontrakId": "1052/PKS/RRI.PLB/02/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1Ztf5-9Jk1awKoWGDBSJi4wmGYMrYeOhe/view?usp=drivesdk"
   },
   {
     "id": "DOK-4-M",
@@ -2447,7 +2451,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-005",
     "kontrakId": "1053/PKS/RRI.PLB/02/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1WQvKj2H9A1OH9rd4JMngUMJTIgRjVS1-/view?usp=drivesdk"
   },
   {
     "id": "DOK-5-M",
@@ -2484,6 +2489,7 @@ export const DATA_NYATA: AppData = {
     "kontrakId": "1494/PKS/RRI.PLB/02/2026",
     "jenisDokumen": "PKS (asli)",
     "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1FpJObSdB7zSI5mACfpK20qL-jhRPfFXQ/view?usp=drivesdk",
     "catatan": "Anotasi sumber (kolom A): Invoice 005 Abdul Rozak Rusdy"
   },
   {
@@ -2521,7 +2527,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-007",
     "kontrakId": "1497/PKS/RRI.PLB/02/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/165dFgpde5Qhjy0tfrshDjQonmsiIF7E2/view?usp=drivesdk"
   },
   {
     "id": "DOK-7-M",
@@ -2559,6 +2566,7 @@ export const DATA_NYATA: AppData = {
     "kontrakId": "1744/PKS/RRI.PLB/03/2026",
     "jenisDokumen": "PKS (asli)",
     "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/18Kk5ogv5TaJ28y_p0YjzrCxy5DxOSYbA/view?usp=drivesdk",
     "catatan": "Anotasi sumber (kolom A): PKS 007 Dinas Komunikasi dan Informatika Kota Palembang"
   },
   {
@@ -2590,7 +2598,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-009",
     "kontrakId": "1745/PKS/RRI.PLB/03/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1kvtSzufMtsVXuMBQITANn3P75PVo826q/view?usp=drivesdk"
   },
   {
     "id": "DOK-9-M",
@@ -2621,7 +2630,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-010",
     "kontrakId": "1746/PKS/RRI.PLB/03/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1j2_TqYPQ3YhEXzORAXo5-pGBINo31vmV/view?usp=drivesdk"
   },
   {
     "id": "DOK-10-M",
@@ -2652,6 +2662,7 @@ export const DATA_NYATA: AppData = {
     "kontrakId": "2036/PKS/RRI.PLB/03/2026#010",
     "jenisDokumen": "PKS (asli)",
     "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1DWZtleYoj37zRETCNpA9NPLLZ6XoHD02/view?usp=drivesdk",
     "catatan": "Anotasi sumber (kolom A): PKS 010 Bank Sumsel Babel (Signature)"
   },
   {
@@ -2684,6 +2695,7 @@ export const DATA_NYATA: AppData = {
     "kontrakId": "2036/PKS/RRI.PLB/03/2026#011",
     "jenisDokumen": "PKS (asli)",
     "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/163__PjVDsEumOGVoDJBeYhEJz1eZ7bb9/view?usp=drivesdk",
     "catatan": "Anotasi sumber (kolom A): PKS 011 Kantor Perwakilan Bank Indonesia Provinsi Sumatera Selatan (Signature)"
   },
   {
@@ -2722,7 +2734,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-013",
     "kontrakId": "2605/PKS/RRI.PLB/04/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/13KHAvpkUFm43GNC5S3ppFsiS7XiR4Aq4/view?usp=drivesdk"
   },
   {
     "id": "DOK-13-M",
@@ -2736,7 +2749,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-014",
     "kontrakId": "2919/PKS/RRI.PLB/04/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1MQGlYw4n6xYWMKhed0QSOE3Q7ke5Qa7B/view?usp=drivesdk"
   },
   {
     "id": "DOK-14-M",
@@ -2751,6 +2765,7 @@ export const DATA_NYATA: AppData = {
     "kontrakId": "2920/PKS/RRI.PLB/04/2026",
     "jenisDokumen": "PKS (asli)",
     "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/11HsaeN3yJfYttqdq4VkJ03oLaPAGEVH0/view?usp=drivesdk",
     "catatan": "Anotasi sumber (kolom A): PKS 014 Bank Syariah Indonesia KCP Kenten 2 Palembang (Signature)"
   },
   {
@@ -2765,7 +2780,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-016",
     "kontrakId": "3669/PKS/RRI.PLB/04/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1Qj4MhZnoeLhKs3RoNhRNHuN8_U2P0erv/view?usp=drivesdk"
   },
   {
     "id": "DOK-16-M",
@@ -2779,7 +2795,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-001",
     "kontrakId": "3981/PKS/RRI.PLB/05/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1HkfiTmbtFu6FOlWGFHmVqUskHGKjvojG/view?usp=drivesdk"
   },
   {
     "id": "DOK-17-M",
@@ -2793,7 +2810,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-017",
     "kontrakId": "4720/PKS/RRI.PLB/06/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1b3Y1vTo6Xw3VGzc8n_kfBbDjoEXhkLFr/view?usp=drivesdk"
   },
   {
     "id": "DOK-18-M",
@@ -2814,7 +2832,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-018",
     "kontrakId": "4747/PKS/RRI.PLB/06/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1FPFcIWrZW3kvHuIUHxvHGPHILT7jTD2L/view?usp=drivesdk"
   },
   {
     "id": "DOK-19-M",
@@ -2829,7 +2848,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-019",
     "kontrakId": "4842/PKS/RRI.PLB/06/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1gxGJmDYYb-yr19Y2PnRc-7NlGO1dWt1p/view?usp=drivesdk"
   },
   {
     "id": "DOK-20-M",
@@ -2845,6 +2865,7 @@ export const DATA_NYATA: AppData = {
     "kontrakId": "4873/PKS/RRI.PLB/06/2026",
     "jenisDokumen": "PKS (asli)",
     "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/18Y4HXs2FZN1zum06aCEH0inGnjnXcTxL/view?usp=drivesdk",
     "catatan": "Anotasi sumber (kolom A): PKS 020 PT Sumber Alfaria Trijaya Tbk. Branch Palembang (Signature)"
   },
   {
@@ -2860,21 +2881,24 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-021",
     "kontrakId": "5350/PKS/RRI.PLB/06/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1WB3UkmoeJXR7co-PpbRPvRlgchFa4Slc/view?usp=drivesdk"
   },
   {
     "id": "DOK-23-K",
     "klienId": "KLN-022",
     "kontrakId": "5390/PKS/RRI.PLB/06/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/12aN5oPXfjOjNuVMyIuMNIcYyC5aj1wrx/view?usp=drivesdk"
   },
   {
     "id": "DOK-24-K",
     "klienId": "KLN-023",
     "kontrakId": "5391/PKS/RRI.PLB/06/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/16-fIzFNYb30Nxg1wal_VlQqrtDaw6rOu/view?usp=drivesdk"
   },
   {
     "id": "DOK-25-K",
@@ -2882,6 +2906,7 @@ export const DATA_NYATA: AppData = {
     "kontrakId": "5483/PKS/RRI.PLB/06/2026",
     "jenisDokumen": "PKS (asli)",
     "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1TzLkApE_ColK53pHrTIZUrbeHzcBnyGT/view?usp=drivesdk",
     "catatan": "Anotasi sumber (kolom A): PKS 024 Kantor Pengawasan dan Pelayanan Bea dan Cukai TMP B Palembang (Signature)"
   },
   {
@@ -2889,14 +2914,16 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-012",
     "kontrakId": "5484/PKS/RRI.PLB/06/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1LbtxLtzeFb4w6rSoQ-uvBkuA30fxeTYL/view?usp=drivesdk"
   },
   {
     "id": "DOK-27-K",
     "klienId": "KLN-012",
     "kontrakId": "5592/PKS/RRI.PLB/06/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1Tu5UsMxTRL3uL-r-dD2G3FiZxu3DJQJf/view?usp=drivesdk"
   },
   {
     "id": "DOK-28-K",
@@ -2904,6 +2931,7 @@ export const DATA_NYATA: AppData = {
     "kontrakId": "6593/PKS/RRI.PLB/07/2026",
     "jenisDokumen": "PKS (asli)",
     "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1JAranVb6v37ZacvK8lWEuihq5IaI9Sa7/view?usp=drivesdk",
     "catatan": "Anotasi sumber (kolom A): PKS 027 Perempuan Indonesia Maju (PIM) (Signature)"
   },
   {
@@ -2912,6 +2940,7 @@ export const DATA_NYATA: AppData = {
     "kontrakId": "7051/PKS/RRI.PLB/07/2026",
     "jenisDokumen": "PKS (asli)",
     "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/101OE_pea9iO1fpU03EDXDx9TrBbshOQ8/view?usp=drivesdk",
     "catatan": "Anotasi sumber (kolom A): PKS 028 Faridah Hanum"
   },
   {
@@ -2927,6 +2956,7 @@ export const DATA_NYATA: AppData = {
     "kontrakId": "7052/PKS/RRI.PLB/07/2026",
     "jenisDokumen": "PKS (asli)",
     "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/16YuSkbNO9CF66zIL2eD_P1EwUVhUpF_4/view?usp=drivesdk",
     "catatan": "Anotasi sumber (kolom A): Permohonan Sewa 029 Fisol Jailani"
   },
   {
@@ -2941,7 +2971,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-026",
     "kontrakId": "7053/PKS/RRI.PLB/07/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1AdXx0FdJF1Zi4PJElGPfJmTqggMzzIok/view?usp=drivesdk"
   },
   {
     "id": "DOK-31-S",
@@ -2956,6 +2987,7 @@ export const DATA_NYATA: AppData = {
     "kontrakId": "7054/PKS/RRI.PLB/07/2026",
     "jenisDokumen": "PKS (asli)",
     "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1uSiJEJBotOvuUHZw6CBe_7DfJwkw67dT/view?usp=drivesdk",
     "catatan": "Anotasi sumber (kolom A): Permohonan Sewa 031 Mila Agustina"
   },
   {
@@ -2970,7 +3002,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-027",
     "kontrakId": "7055/PKS/RRI.PLB/07/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1e3OKysNwcJmRWUw7djfe1SvntILNXa7t/view?usp=drivesdk"
   },
   {
     "id": "DOK-33-S",
@@ -2985,6 +3018,7 @@ export const DATA_NYATA: AppData = {
     "kontrakId": "7060/PKS/RRI.PLB/07/2026",
     "jenisDokumen": "PKS (asli)",
     "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/1z2vtBLLeG3atCuJWtLoFJzeH37mYwheQ/view?usp=drivesdk",
     "catatan": "Anotasi sumber (kolom A): Permohonan Sewa 033 Herman Sawiran"
   },
   {
@@ -2999,7 +3033,8 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-028",
     "kontrakId": "7061/PKS/RRI.PLB/07/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada"
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/14QS8r74jB9Jn5wnjNuL1RkMYLX8OvO0b/view?usp=drivesdk"
   },
   {
     "id": "DOK-35-S",
@@ -3013,7 +3048,7 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-029",
     "kontrakId": "018/PKS/DIR.LPU/08/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Ada",
+    "status": "Belum Ada",
     "catatan": "Dokumen Masih Proses Penandatangan di Kantor Pusat Direktorat LPU"
   },
   {
@@ -3052,8 +3087,9 @@ export const DATA_NYATA: AppData = {
     "klienId": "KLN-016",
     "kontrakId": "11290/PKS/RRI.PLB/10/2026",
     "jenisDokumen": "PKS (asli)",
-    "status": "Belum Ada",
-    "catatan": "Tidak ada baris di tab Dokumen Kerjasama."
+    "status": "Ada",
+    "tautan": "https://drive.google.com/file/d/16t9gVAo5V6n_Nw--l1VYOkLYYaR_fOJz/view?usp=drivesdk",
+    "catatan": "Berkas PKS ditautkan dari Drive (folder Dokumen PNBP)."
   },
   {
     "id": "DOK-2025-40-K",

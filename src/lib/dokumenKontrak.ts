@@ -1,11 +1,13 @@
 // Daftar dokumen per kontrak untuk cluster "Document" di DetailKontrak
-// (permintaan pengguna 17/11/2026) — ini CHECKLIST dokumen, BUKAN unggah
-// file: aplikasi tidak menyimpan file dokumen, jadi tidak ada tautan
-// unduh/unggah di cluster ini.
+// (permintaan pengguna 17/11/2026) — ini CHECKLIST dokumen. Aplikasi
+// tidak menyimpan berkas dokumen dan tidak ada unggah di cluster ini,
+// TETAPI baris yang berkasnya sudah ditautkan dari Drive menampilkan
+// tautan "Lihat" di kolom Berkas (permintaan pengguna 02/12/2026).
 //
 // Persentase keterpenuhan dokumen (permintaan pengguna 17/11/2026
-// 09:26 WIB) dihitung dari daftar ini juga (kelengkapanDokumen) —
-// tampil di cluster Document sebagai "Documentation" (keputusan
+// 09:26 WIB; DIUBAH pengguna 02/12/2026 15:06 WIB) dihitung HANYA dari
+// baris yang punya berkas yang bisa diklik (tautan) — BUKAN dari status
+// "Ada". Tampil di cluster Document sebagai "Documentation" (keputusan
 // pengguna 17/11/2026 11:22 WIB, dulu "Document Completeness") dan
 // sebagai kolom "Availability Rate" di tabel Contract (keputusan
 // pengguna 17/11/2026 11:41 WIB).
@@ -15,7 +17,11 @@
 // Pembayaran, PR #64).
 //
 // Pemetaan ke data (diverifikasi dari seed, 102 dokumen):
-// - Perjanjian Kerjasama <- DokumenItem 'PKS (asli)' (42; Ada 36).
+// - Perjanjian Kerjasama <- DokumenItem 'PKS (asli)' (42; Ada 36 —
+//   36 di antaranya punya tautan Drive, 02/12/2026; 11290 dikoreksi
+//   Ada dari Drive, Komdigi 018 dikoreksi Belum Ada karena tidak ada
+//   berkasnya di Drive). Nomor = nomor PKS, tanggal = tanggal tanda
+//   tangan, tautan = DokumenItem.tautan.
 // - Invoice Penagihan <- Tagihan, 1 per kontrak (42; semua Ada).
 // - Billing Pembayaran <- DokumenItem 'Billing Pembayaran' (22; Ada 16).
 //   Catatan: ini catatan DOKUMEN billing, bukan nilai kode billing itu
@@ -56,6 +62,12 @@ export interface ItemDokumenKontrak {
   detail: string | null;
   /** true = "Ada", false = "Belum Ada". */
   ada: boolean;
+  /** Nomor dokumen: nomor PKS / nomor tagihan / nomor surat KPKNL; null bila tidak ada di data. */
+  nomor: string | null;
+  /** Tanggal dokumen (ISO yyyy-mm-dd): tanggal tanda tangan / tanggal terbit tagihan; null bila tidak ada di data. */
+  tanggal: string | null;
+  /** Tautan Drive ke berkas (klik "Lihat" di kolom Berkas); null bila berkas belum ditautkan. */
+  tautan: string | null;
 }
 
 function dariDokumen(
@@ -67,7 +79,14 @@ function dariDokumen(
   const d = dokumen.find(
     (x) => x.kontrakId === kontrakId && x.jenisDokumen === jenis,
   );
-  return { label, detail: d ? d.id : null, ada: d?.status === 'Ada' };
+  return {
+    label,
+    detail: d ? d.id : null,
+    ada: d?.status === 'Ada',
+    nomor: null,
+    tanggal: null,
+    tautan: d?.tautan ?? null,
+  };
 }
 
 export function daftarDokumenKontrak(
@@ -81,14 +100,19 @@ export function daftarDokumenKontrak(
   const items: ItemDokumenKontrak[] = [];
 
   // ---- Umum: semua kontrak ----
-  items.push(
-    dariDokumen(dokumen, kontrak.id, 'PKS (asli)', 'Perjanjian Kerjasama'),
-  );
+  items.push({
+    ...dariDokumen(dokumen, kontrak.id, 'PKS (asli)', 'Perjanjian Kerjasama'),
+    nomor: kontrak.nomorPks,
+    tanggal: kontrak.tanggalTandaTangan ?? null,
+  });
   const tagihanKontrak = tagihan.find((t) => t.kontrakId === kontrak.id);
   items.push({
     label: 'Invoice Penagihan',
     detail: tagihanKontrak ? tagihanKontrak.nomor : null,
     ada: tagihanKontrak !== undefined,
+    nomor: tagihanKontrak ? tagihanKontrak.nomor : null,
+    tanggal: tagihanKontrak ? tagihanKontrak.tanggalTerbit : null,
+    tautan: null,
   });
   items.push(
     dariDokumen(
@@ -118,8 +142,8 @@ export function daftarDokumenKontrak(
 
   // ---- Khusus per jenis PNBP (seperti Special Details) ----
   if (kontrak.jenisPnBP === 'Fungsional') {
-    items.push({ label: 'Nota Penyiaran', detail: null, ada: false });
-    items.push({ label: 'Jadwal Siar / Nota Produksi', detail: null, ada: false });
+    items.push({ label: 'Nota Penyiaran', detail: null, ada: false, nomor: null, tanggal: null, tautan: null });
+    items.push({ label: 'Jadwal Siar / Nota Produksi', detail: null, ada: false, nomor: null, tanggal: null, tautan: null });
     items.push(dariDokumen(dokumen, kontrak.id, 'Bukti Siaran', 'Bukti Siar'));
   } else {
     items.push(
@@ -129,18 +153,24 @@ export function daftarDokumenKontrak(
       label: 'Pemberitahuan Persetujuan Sewa',
       detail: null,
       ada: false,
+      nomor: null,
+      tanggal: null,
+      tautan: null,
     });
     items.push({
       label: 'Persetujuan Sewa KPKNL',
       detail: kontrak.dasarNilai ?? null,
       ada: false,
+      nomor: kontrak.dasarNilai ?? null,
+      tanggal: null,
+      tautan: null,
     });
   }
   return items;
 }
 
 export interface KelengkapanDokumen {
-  /** Jumlah item checklist berstatus "Ada". */
+  /** Jumlah item checklist yang punya berkas yang bisa diklik (tautan). */
   ada: number;
   /** Total item checklist kontrak itu (7 normal, 8 bila Overdue). */
   total: number;
@@ -149,8 +179,11 @@ export interface KelengkapanDokumen {
 }
 
 /**
- * Keterpenuhan dokumen (permintaan pengguna 17/11/2026 09:26 WIB):
- * item "Ada" / total item checklist kontrak itu.
+ * Keterpenuhan dokumen (permintaan pengguna 17/11/2026 09:26 WIB;
+ * DIUBAH pengguna 02/12/2026 15:06 WIB): item yang punya berkas yang
+ * bisa diklik (tautan) / total item checklist kontrak itu. Status
+ * "Ada" saja TIDAK cukup — baris tanpa tautan (mis. Invoice Penagihan
+ * yang berkasnya belum ditautkan dari Drive) tidak dihitung.
  *
  * Dihitung dari daftar yang SAMA dengan yang dirender tabel Document
  * (daftarDokumenKontrak) — penyebut = panjang daftar, BUKAN angka
@@ -162,7 +195,7 @@ export interface KelengkapanDokumen {
 export function kelengkapanDokumen(
   items: ItemDokumenKontrak[],
 ): KelengkapanDokumen {
-  const ada = items.filter((x) => x.ada).length;
+  const ada = items.filter((x) => x.tautan !== null && x.tautan !== '').length;
   const total = items.length;
   return { ada, total, fraksi: total === 0 ? 0 : ada / total };
 }
